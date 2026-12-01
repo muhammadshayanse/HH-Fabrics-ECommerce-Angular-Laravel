@@ -1,0 +1,27 @@
+[
+  {"id":1,"slug":"bristol-textured","name":"Bristol Textured","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"Textured slub weave with a soft hand feel. Wash and wear.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":101,"sku":"BR-BLK-45","color":"Black","hex":"#1C1C1E","stockSuits":28,"price":4850,"images":[]},
+    {"id":102,"sku":"BR-MRN-45","color":"Maroon","hex":"#5A2A3A","stockSuits":12,"price":4850,"images":[]},
+    {"id":103,"sku":"BR-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":22,"price":4850,"images":[]},
+    {"id":104,"sku":"BR-MST-45","color":"Mustard","hex":"#B9803A","stockSuits":3,"price":4850,"images":[]}
+   ]},
+  {"id":2,"slug":"fantasy-latha","name":"Fantasy Latha","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"Smooth latha finish for everyday wear.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":201,"sku":"FL-BLK-45","color":"Black","hex":"#1C1C1E","stockSuits":15,"price":4850,"images":[]},
+    {"id":202,"sku":"FL-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":9,"price":4850,"images":[]},
+    {"id":203,"sku":"FL-GRY-45","color":"Grey","hex":"#6B6D70","stockSuits":20,"price":4850,"images":[]}
+   ]},
+  {"id":3,"slug":"four-season","name":"Four Season","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"A year-round weave that stays comfortable in every season.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":301,"sku":"FS-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":18,"price":4850,"images":[]},
+    {"id":302,"sku":"FS-OLV-45","color":"Olive","hex":"#5A5F3A","stockSuits":0,"price":4850,"images":[]},
+    {"id":303,"sku":"FS-TPE-45","color":"Taupe","hex":"#9A8F78","stockSuits":6,"price":4850,"images":[]}
+   ]}
+]

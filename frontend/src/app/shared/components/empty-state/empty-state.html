@@ -1,0 +1,10 @@
+﻿<div class="flex flex-col items-center text-center gap-gutter-md py-section px-page-margin max-w-md mx-auto">
+  <span class="w-16 h-16 rounded-full bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+    <span class="material-symbols-outlined text-[28px] text-light-secondary">{{ icon() }}</span>
+  </span>
+  <h2 class="font-headline text-headline-md">{{ title() }}</h2>
+  @if (message()) { <p class="font-body text-body-md text-light-on-surface-variant">{{ message() }}</p> }
+  @if (ctaLabel()) {
+    <a [routerLink]="ctaLink()" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">{{ ctaLabel() }}</a>
+  }
+</div>

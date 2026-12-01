@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* HH fabrics design tokens (names match the Stitch export, so Stitch classes port 1:1) */
+@theme {
+  --color-espresso-brown: #3B2F2A;
+  --color-taupe-gold: #B59F83;
+  --color-linen-off-white: #F5F1EA;
+  --color-warm-linen: #D9D2C7;
+  --color-accent: #B59F83;
+  --color-on-accent: #241915;
+  --color-success: #6B7F5A;
+  --color-on-success: #0B0B0B;
+  --color-error: #A8483B;
+  --color-on-error: #FFFFFF;
+
+  --color-light-primary: #3B2F2A;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #51443E;
+  --color-light-on-primary-container: #F5F1EA;
+  --color-light-secondary: #6D5B43;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #EAE3D8;
+  --color-light-on-secondary-container: #3B2F2A;
+  --color-light-background: #F5F1EA;
+  --color-light-on-background: #3B2F2A;
+  --color-light-surface: #F5F1EA;
+  --color-light-on-surface: #3B2F2A;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #EFEAE1;
+  --color-light-surface-container: #D9D2C7;
+  --color-light-surface-container-high: #CFC7BA;
+  --color-light-on-surface-variant: #5E524C;
+  --color-light-outline: #8C7F78;
+  --color-light-outline-variant: #D9D2C7;
+
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 16px;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+
+  --text-display-lg: 52px;            --text-display-lg--line-height: 60px;  --text-display-lg--letter-spacing: -0.5px;  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 34px;     --text-display-lg-mobile--line-height: 39px; --text-display-lg-mobile--letter-spacing: -0.25px; --text-display-lg-mobile--font-weight: 600;
+  --text-headline-lg: 40px;           --text-headline-lg--line-height: 46px; --text-headline-lg--letter-spacing: -0.25px; --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 28px;    --text-headline-lg-mobile--line-height: 32px; --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md-desktop: 30px;   --text-headline-md-desktop--line-height: 35px; --text-headline-md-desktop--font-weight: 600;
+  --text-headline-md: 22px;           --text-headline-md--line-height: 26px; --text-headline-md--font-weight: 600;
+  --text-title-lg-desktop: 22px;      --text-title-lg-desktop--line-height: 26px; --text-title-lg-desktop--font-weight: 600;
+  --text-title-lg: 18px;              --text-title-lg--line-height: 22px;    --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;              --text-title-md--line-height: 24px;    --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;               --text-body-lg--line-height: 26px;
+  --text-body-md: 16px;               --text-body-md--line-height: 26px;
+  --text-body-sm: 14px;               --text-body-sm--line-height: 22px;
+  --text-label-lg: 16px;              --text-label-lg--line-height: 20px;    --text-label-lg--letter-spacing: 0.1px; --text-label-lg--font-weight: 500;
+  --text-label-md: 14px;              --text-label-md--line-height: 18px;    --text-label-md--letter-spacing: 0.4px; --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;              --text-label-sm--line-height: 16px;    --text-label-sm--letter-spacing: 1.2px; --text-label-sm--font-weight: 500;
+}
+
+/* Design system: bare "rounded" = 8px (cards, panels) */
+@layer utilities { .rounded { border-radius: 8px; } }
+
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--color-light-surface);
+  color: var(--color-light-on-surface);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-headline); color: var(--color-light-on-surface); }
+.material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400; user-select: none; }
+:focus-visible { outline: 2px solid var(--color-taupe-gold); outline-offset: 2px; }

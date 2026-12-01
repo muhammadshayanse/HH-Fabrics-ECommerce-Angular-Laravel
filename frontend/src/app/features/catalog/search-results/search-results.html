@@ -1,0 +1,18 @@
+﻿<div class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+  <app-breadcrumb [items]="crumbs" />
+  <header class="flex flex-col gap-gutter-md">
+    <h1 class="font-display text-display-lg-mobile md:text-display-lg">
+      @if (q()) { Results for "{{ q() }}" } @else { Search fabrics }
+    </h1>
+    <form (submit)="go($event, box.value)" class="flex gap-gutter-sm max-w-xl" role="search">
+      <input #box type="search" [value]="q()" placeholder="Search by fabric or color" aria-label="Search fabrics"
+        class="flex-1 min-h-[48px] px-4 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md">
+      <button type="submit" class="min-h-[48px] px-gutter-xl rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Search</button>
+    </form>
+  </header>
+  @if (q()) {
+    <app-product-listing [query]="q()" />
+  } @else {
+    <app-empty-state icon="search" title="What are you looking for?" message="Type a fabric name such as Bristol Textured, or a color such as Navy." ctaLabel="Browse all fabrics" ctaLink="/shop" />
+  }
+</div>

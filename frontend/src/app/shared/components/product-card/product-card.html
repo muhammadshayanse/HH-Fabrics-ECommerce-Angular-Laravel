@@ -1,0 +1,29 @@
+﻿@if (variant(); as v) {
+  <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden flex flex-col">
+    <a [routerLink]="['/product', product().slug]" class="relative aspect-square bg-light-surface-container-low block overflow-hidden">
+      @if (image(); as src) {
+        <img [src]="src" [alt]="product().name + ' in ' + v.color" class="w-full h-full object-cover" loading="lazy">
+      } @else {
+        <div class="w-full h-full flex items-center justify-center transition-colors duration-150" [style.background-color]="v.hex" role="img" [attr.aria-label]="product().name + ' in ' + v.color">
+          <span class="material-symbols-outlined text-[48px] text-white/30">texture</span>
+        </div>
+      }
+      @if (soldOut()) {
+        <span class="absolute top-3 left-3"><app-status-chip tone="error">Out of stock</app-status-chip></span>
+      } @else if (badge()) {
+        <span class="absolute top-3 left-3"><app-status-chip>{{ badge() }}</app-status-chip></span>
+      }
+    </a>
+    <div class="p-gutter-lg flex flex-col gap-gutter-xs flex-1">
+      <span class="font-label text-label-sm uppercase text-light-on-surface-variant">{{ categoryName() }} &middot; 4.5 m</span>
+      <h3 class="font-headline text-title-lg text-light-on-surface">{{ product().name }}</h3>
+      <app-color-swatches [colors]="swatches()" [(selected)]="selected" [max]="3" />
+      @if (low()) { <span class="font-label text-label-sm text-error">Only {{ v.stockSuits }} suits left</span> }
+      <div class="mt-auto"><app-price [value]="v.price" suffix="/ 4.5 m" /></div>
+    </div>
+    <div class="px-gutter-lg pb-gutter-lg">
+      <a [routerLink]="['/product', product().slug]"
+        class="inline-flex items-center justify-center w-full min-h-[44px] rounded-sm border border-light-primary text-light-primary font-label text-label-lg hover:bg-light-secondary-container transition-colors duration-150">Select shade</a>
+    </div>
+  </article>
+}
