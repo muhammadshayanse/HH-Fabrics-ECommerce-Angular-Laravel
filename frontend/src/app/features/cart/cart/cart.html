@@ -1,0 +1,101 @@
+﻿<section class="w-full max-w-[1200px] mx-auto px-page-margin py-gutter-xl md:py-section">
+  <div class="flex items-center gap-gutter-md mb-gutter-xl">
+    <a routerLink="/shop" aria-label="Back to shop" class="md:hidden w-11 h-11 -ml-2 flex items-center justify-center">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg">
+      Your Cart
+      @if (cart.count() > 0) { <span class="font-label text-title-md text-light-on-surface-variant">({{ cart.count() }})</span> }
+    </h1>
+  </div>
+
+  @if (cart.lines().length === 0) {
+    <app-empty-state icon="shopping_bag" title="Your cart is empty"
+      message="Explore our fabrics and find your shade." ctaLabel="Shop Fabrics" ctaLink="/shop" />
+  } @else {
+    <div class="grid gap-gutter-xl lg:grid-cols-[1fr_380px] items-start">
+      <div class="flex flex-col gap-gutter-lg">
+
+        @if (cart.subtotal() >= free) {
+          <p class="flex items-center gap-gutter-sm rounded border border-success/30 bg-success/10 px-gutter-lg py-gutter-md font-body text-body-sm text-success">
+            <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+            You unlocked free nationwide delivery (orders above {{ free | rs }}).
+          </p>
+        } @else {
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md">
+            <p class="font-body text-body-sm">Add <strong>{{ freeLeft() | rs }}</strong> more for free delivery (orders above {{ free | rs }}).</p>
+            <div class="mt-gutter-sm h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full bg-taupe-gold" [style.width.%]="progress()"></div>
+            </div>
+          </div>
+        }
+
+        @for (l of cart.lines(); track l.variantId + '-' + l.length) {
+          <article class="flex gap-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+            <a [routerLink]="['/product', l.productSlug]" [queryParams]="{ color: l.color }"
+               class="shrink-0 w-24 h-24 rounded-sm overflow-hidden bg-light-surface-container-low flex items-center justify-center">
+              @if (l.image) {
+                <img [src]="l.image" [alt]="l.name + ' in ' + l.color" class="w-full h-full object-cover" />
+              } @else {
+                <span class="material-symbols-outlined text-light-outline">texture</span>
+              }
+            </a>
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="min-w-0">
+                  <h2 class="font-headline text-title-md">{{ l.name }} &mdash; {{ l.color }}</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Color: {{ l.color }} &middot; Length: {{ lengthLabel(l) }}</p>
+                </div>
+                <button type="button" (click)="remove(l)" [attr.aria-label]="'Remove ' + l.name + ' ' + l.color"
+                  class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center text-light-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md mt-auto">
+                <app-quantity-stepper [value]="l.qty" (valueChange)="setQty(l, $event)" [max]="maxFor(l)" />
+                <span class="font-label text-label-lg tabular-nums">{{ l.price * l.qty | rs }}</span>
+              </div>
+              @if (l.qty >= maxFor(l) && maxFor(l) < 99) {
+                <p class="font-body text-body-sm text-error">Only {{ maxFor(l) }} available in stock.</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl lg:sticky lg:top-24">
+        <h2 class="font-headline text-headline-md mb-gutter-lg">Order Summary</h2>
+
+        <label for="coupon" class="font-label text-label-md text-light-on-surface-variant">Coupon code</label>
+        <div class="mt-1 flex gap-gutter-sm">
+          <input id="coupon" type="text" [value]="coupon()" (input)="coupon.set($any($event.target).value)"
+            (keydown.enter)="applyCoupon()" autocomplete="off"
+            class="flex-1 min-w-0 min-h-[48px] px-gutter-lg rounded-sm border border-light-outline bg-light-surface-container-lowest font-body text-body-md" />
+          <button type="button" (click)="applyCoupon()"
+            class="min-h-[48px] px-gutter-lg rounded-sm border border-light-primary text-light-primary font-label text-label-lg">Apply</button>
+        </div>
+        @if (couponError()) { <p class="mt-1 font-body text-body-sm text-error">{{ couponError() }}</p> }
+
+        <dl class="mt-gutter-xl flex flex-col gap-gutter-md font-body text-body-md">
+          <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd></div>
+          <div class="flex justify-between">
+            <dt>Delivery</dt>
+            <dd class="text-right">
+              @if (cart.subtotal() >= free) { <span class="text-success font-medium">Free (above {{ free | rs }})</span> }
+              @else { <span class="text-light-on-surface-variant">Calculated at checkout</span> }
+            </dd>
+          </div>
+          <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
+            <dt>Total</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd>
+          </div>
+        </dl>
+
+        <a routerLink="/checkout"
+           class="mt-gutter-xl flex items-center justify-center min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Proceed to Checkout</a>
+        <a routerLink="/shop"
+           class="mt-gutter-md flex items-center justify-center min-h-[48px] rounded-sm border border-taupe-gold text-light-on-surface font-label text-label-lg">Continue shopping</a>
+        <p class="mt-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Secure checkout | Easy exchange</p>
+      </aside>
+    </div>
+  }
+</section>
