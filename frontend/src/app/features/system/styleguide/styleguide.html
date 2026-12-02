@@ -1,0 +1,50 @@
+﻿<div class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-section flex flex-col gap-section">
+  <h1 class="font-display text-display-lg-mobile md:text-display-lg">Styleguide</h1>
+  <p class="font-body text-body-md text-light-on-surface-variant">Temporary page. Launch se pehle hata dein.</p>
+
+  <section class="flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-md">Product cards</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      <app-product-card [product]="sample" badge="Popular" />
+      <app-product-card [product]="sample" />
+      <app-product-card [product]="soldOut" />
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-md">Swatches, price, chips</h2>
+    <app-color-swatches [colors]="colors" [(selected)]="sel" size="lg" />
+    <p class="font-body text-body-sm">Selected: {{ colors[sel()].name }}</p>
+    <app-price [value]="4850" suffix="/ 4.5 m" />
+    <div class="flex flex-wrap gap-gutter-sm">
+      <app-status-chip>New</app-status-chip>
+      <app-status-chip tone="success">In stock</app-status-chip>
+      <app-status-chip tone="warn">Low stock</app-status-chip>
+      <app-status-chip tone="error">Out of stock</app-status-chip>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-md">Stepper, breadcrumb, toast, modal</h2>
+    <app-breadcrumb [items]="crumbs" />
+    <div class="flex items-center gap-gutter-md">
+      <app-quantity-stepper [(value)]="qty" /> <span class="font-body text-body-sm">Qty: {{ qty() }}</span>
+    </div>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" (click)="toast.success('Added to cart')" class="min-h-[44px] px-gutter-lg rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Success toast</button>
+      <button type="button" (click)="toast.error('Something went wrong')" class="min-h-[44px] px-gutter-lg rounded-sm border border-light-primary text-light-primary font-label text-label-lg">Error toast</button>
+      <button type="button" (click)="open.set(true)" class="min-h-[44px] px-gutter-lg rounded-sm border border-light-outline font-label text-label-lg">Open modal</button>
+    </div>
+    <app-modal [(open)]="open" title="Suit length">
+      <p class="font-body text-body-md">A single suit is 4.5 m. A double suit is 9 m.</p>
+    </app-modal>
+  </section>
+
+  <section class="flex flex-col gap-gutter-md">
+    <h2 class="font-headline text-headline-md">Skeleton and empty state</h2>
+    <div class="max-w-xs flex flex-col gap-gutter-sm">
+      <app-skeleton h="h-48" /> <app-skeleton w="w-2/3" /> <app-skeleton w="w-1/3" />
+    </div>
+    <app-empty-state icon="shopping_bag" title="Your bag is empty" message="Browse our fabrics and add a suit to begin." ctaLabel="Shop fabrics" ctaLink="/shop" />
+  </section>
+</div>

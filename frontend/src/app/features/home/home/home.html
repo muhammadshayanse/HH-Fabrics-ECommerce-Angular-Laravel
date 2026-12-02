@@ -1,0 +1,125 @@
+﻿<!-- Hero -->
+<section class="bg-light-primary text-light-on-primary">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-16 md:py-24 grid md:grid-cols-[1.2fr_1fr] gap-gutter-xl items-center">
+    <div class="flex flex-col gap-gutter-lg">
+      <span class="font-label text-label-sm uppercase text-taupe-gold">Premium unstitched fabric for men</span>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary">Fabric you can trust, delivered across Pakistan.</h1>
+      <p class="font-body text-body-lg text-light-on-primary-container max-w-xl">Choose your color, pick a 4.5 m suit or a 9 m double suit, and pay the way you prefer.</p>
+      <div class="flex flex-col sm:flex-row gap-gutter-md pt-gutter-sm">
+        <a routerLink="/shop/wash-and-wear" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-sm bg-taupe-gold text-on-accent font-label text-label-lg hover:opacity-90 transition-opacity duration-150">Shop Wash &amp; Wear</a>
+        <a routerLink="/swatch-request" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-sm border border-taupe-gold text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150">Request a swatch</a>
+      </div>
+    </div>
+    <div class="hidden md:grid grid-cols-4 gap-gutter-sm" aria-hidden="true">
+      @for (c of colors.slice(0, 8); track c.slug) {
+        <span class="aspect-[3/4] rounded border border-taupe-gold/30" [style.background-color]="c.hex"></span>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Trust strip -->
+<section class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-gutter-xl grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+    @for (t of trust; track t.title) {
+      <div class="flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-light-secondary text-[28px]">{{ t.icon }}</span>
+        <div>
+          <h2 class="font-title text-title-md text-light-on-surface">{{ t.title }}</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">{{ t.text }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-section">
+  <div class="flex items-end justify-between gap-gutter-md mb-gutter-xl">
+    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg">Shop by fabric</h2>
+    <a routerLink="/shop" class="font-label text-label-md text-light-secondary underline underline-offset-4">View all</a>
+  </div>
+  @if (categories().state === 'loading') {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      @for (i of [1,2,3,4]; track i) { <app-skeleton h="h-40" /> }
+    </div>
+  } @else if (categories().state === 'error') {
+    <p class="font-body text-body-md text-error">Could not load categories. Please refresh the page.</p>
+  } @else {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+      @for (c of categories().data; track c.id) {
+        <a [routerLink]="['/shop', c.slug]"
+          class="group flex flex-col justify-end gap-1 min-h-40 p-gutter-lg rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-secondary-container transition-colors duration-150">
+          <span class="material-symbols-outlined text-[28px] text-light-secondary">texture</span>
+          <h3 class="font-headline text-title-lg">{{ c.name }}</h3>
+          <span class="font-body text-body-sm text-light-on-surface-variant">{{ c.productCount > 0 ? c.productCount + ' fabrics' : 'Coming soon' }}</span>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+<!-- Best sellers -->
+<section id="new-arrivals" class="bg-light-surface-container-low border-y border-light-outline-variant">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-section">
+    <div class="flex items-end justify-between gap-gutter-md mb-gutter-xl">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg">Wash &amp; Wear fabrics</h2>
+      <a routerLink="/shop/wash-and-wear" class="font-label text-label-md text-light-secondary underline underline-offset-4">View all</a>
+    </div>
+    @if (products().state === 'loading') {
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        @for (i of [1,2,3]; track i) {
+          <div class="flex flex-col gap-gutter-sm"><app-skeleton h="h-48" /><app-skeleton w="w-2/3" /><app-skeleton w="w-1/3" /></div>
+        }
+      </div>
+    } @else if (products().state === 'error') {
+      <p class="font-body text-body-md text-error">Could not load fabrics. Please refresh the page.</p>
+    } @else {
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        @for (p of products().data; track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Shop by color -->
+<section class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-section">
+  <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg mb-gutter-xl">Shop by color</h2>
+  <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-gutter-lg">
+    @for (c of colors; track c.slug) {
+      <a [routerLink]="['/colors', c.slug]" class="flex flex-col items-center gap-gutter-sm">
+        <span class="w-16 h-16 rounded-full border border-light-outline-variant" [style.background-color]="c.hex"></span>
+        <span class="font-label text-label-md">{{ c.name }}</span>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- Why HH fabrics -->
+<section class="bg-light-surface-container-low border-y border-light-outline-variant">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-section grid md:grid-cols-3 gap-gutter-xl">
+    @for (w of why; track w.title) {
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-secondary text-[32px]">{{ w.icon }}</span>
+        <h3 class="font-headline text-headline-md">{{ w.title }}</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant">{{ w.text }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- WhatsApp banner -->
+<section class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-section">
+  <div class="rounded bg-light-primary text-light-on-primary p-gutter-xl md:p-section flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 class="font-headline text-headline-md md:text-headline-md-desktop text-light-on-primary">Not sure which fabric to pick?</h2>
+      <p class="font-body text-body-md text-light-on-primary-container">Message us on WhatsApp and we will help you choose.</p>
+    </div>
+    <a [href]="wa" target="_blank" rel="noopener"
+      class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-sm bg-[#25D366] text-white font-label text-label-lg shrink-0">
+      <span class="material-symbols-outlined">chat</span><span>Chat on WhatsApp</span>
+    </a>
+  </div>
+</section>

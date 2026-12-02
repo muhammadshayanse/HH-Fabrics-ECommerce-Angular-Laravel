@@ -1,0 +1,44 @@
+@if (ui.mega(); as open) {
+  <div (click)="ui.closeAll()" class="absolute inset-x-0 top-full h-screen bg-espresso-brown/20" aria-hidden="true"></div>
+
+  <div class="absolute inset-x-0 top-full border-t border-light-outline-variant bg-light-surface-container-lowest shadow-[0_8px_24px_rgba(59,47,42,0.08)]">
+    @if (open === 'shop') {
+      <div class="max-w-[1440px] mx-auto px-gutter-xl py-gutter-xl grid lg:grid-cols-[1fr_1fr_1fr_1fr_240px] gap-gutter-xl items-start">
+        @for (c of shop; track c.slug) {
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-light-secondary">{{ c.name }}</span>
+            @for (p of c.items; track p.slug) {
+              <a [routerLink]="['/product', p.slug]" class="font-body text-body-md text-light-on-surface hover:text-light-secondary">{{ p.name }}</a>
+            }
+            <a [routerLink]="['/shop', c.slug]" class="font-label text-label-md text-light-secondary underline underline-offset-4 pt-1">View all</a>
+          </div>
+        }
+        <a [routerLink]="['/product', 'bristol-textured']"
+          class="block bg-light-surface-container-low border border-light-outline-variant rounded overflow-hidden">
+          <div class="w-full h-36 bg-light-surface-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[40px] text-light-outline">texture</span>
+          </div>
+          <div class="p-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-light-secondary block">Featured</span>
+            <span class="font-headline text-title-md text-light-on-surface">Bristol Textured — {{ 4850 | rs }}</span>
+          </div>
+        </a>
+      </div>
+    } @else {
+      <div class="max-w-[1440px] mx-auto px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-lg">
+        <div class="grid grid-cols-9 gap-gutter-md flex-1">
+          @for (c of colors; track c.slug) {
+            <a [routerLink]="['/colors', c.slug]" class="flex flex-col items-center gap-1">
+              <span class="w-9 h-9 rounded-full border border-light-outline-variant" [style.background-color]="c.hex"></span>
+              <span class="font-label text-label-sm">{{ c.name }}</span>
+            </a>
+          }
+        </div>
+        <button type="button" (click)="ui.closeAll()" aria-label="Close colors"
+          class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    }
+  </div>
+}

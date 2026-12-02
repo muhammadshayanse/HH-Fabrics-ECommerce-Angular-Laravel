@@ -1,10 +1,2 @@
-node_modules/
-dist/
-.angular/
-.env
-.env.*
-database/backups/
-backend/vendor/
-backend/storage/
-*.log
-.DS_Store
+docs/CONTEXT.txt
+docs/build-log.txt

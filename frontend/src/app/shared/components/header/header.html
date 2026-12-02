@@ -1,0 +1,65 @@
+﻿<header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl h-16 md:h-20 flex items-center justify-between gap-gutter-lg">
+
+    <div class="flex items-center gap-gutter-xs md:hidden">
+      <button type="button" (click)="ui.drawerOpen.set(true)" aria-label="Open menu"
+        class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">menu</span>
+      </button>
+      <a routerLink="/search" aria-label="Search fabrics"
+        class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">search</span>
+      </a>
+    </div>
+
+    <a routerLink="/" class="flex items-center gap-gutter-sm md:gap-gutter-md shrink-0">
+      <img src="/logo.webp" width="88" height="88" alt="HH fabrics monogram"
+        class="w-9 h-9 md:w-11 md:h-11 rounded-sm object-contain border border-light-outline-variant">
+      <span class="font-headline text-title-lg md:text-headline-md text-light-on-surface tracking-wide">HH fabrics</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+      <button type="button" (click)="ui.toggleMega('shop')" [attr.aria-expanded]="ui.mega() === 'shop'"
+        class="inline-flex items-center gap-1 font-label text-label-lg transition-colors duration-150"
+        [class]="ui.mega() === 'shop' ? 'text-light-secondary underline underline-offset-4' : 'text-light-on-surface hover:text-light-secondary'">
+        <span>Shop</span><span class="material-symbols-outlined text-[18px]">expand_more</span>
+      </button>
+      <button type="button" (click)="ui.toggleMega('colors')" [attr.aria-expanded]="ui.mega() === 'colors'"
+        class="inline-flex items-center gap-1 font-label text-label-lg transition-colors duration-150"
+        [class]="ui.mega() === 'colors' ? 'text-light-secondary underline underline-offset-4' : 'text-light-on-surface hover:text-light-secondary'">
+        <span>Colors</span><span class="material-symbols-outlined text-[18px]">expand_more</span>
+      </button>
+      <a routerLink="/shop" fragment="new-arrivals" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors duration-150">New Arrivals</a>
+      <a routerLink="/wholesale" routerLinkActive="text-light-secondary underline underline-offset-4" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors duration-150">Wholesale</a>
+      <a routerLink="/about" routerLinkActive="text-light-secondary underline underline-offset-4" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors duration-150">About</a>
+      <a routerLink="/contact" routerLinkActive="text-light-secondary underline underline-offset-4" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors duration-150">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-gutter-xs shrink-0">
+      <a routerLink="/search" aria-label="Search fabrics"
+        class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">search</span>
+      </a>
+      <a routerLink="/account/wishlist" aria-label="Wishlist"
+        class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">favorite</span>
+      </a>
+      <a routerLink="/account" aria-label="My account"
+        class="hidden md:inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+      </a>
+      <a routerLink="/cart" [attr.aria-label]="'Shopping bag with ' + cart.count() + ' items'"
+        class="relative inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+        @if (cart.count() > 0) {
+          <span aria-hidden="true"
+            class="absolute top-1.5 right-1 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">{{ cart.count() }}</span>
+        }
+      </a>
+    </div>
+  </div>
+
+  <app-mega-menu />
+</header>
+
+

@@ -1,0 +1,161 @@
+﻿<div class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-gutter-xl flex flex-col gap-section">
+  @if (vm().state === 'loading') {
+    <div class="grid lg:grid-cols-2 gap-gutter-xl">
+      <app-skeleton h="h-[420px]" />
+      <div class="flex flex-col gap-gutter-md"><app-skeleton h="h-8" w="w-2/3" /><app-skeleton h="h-6" w="w-1/3" /><app-skeleton h="h-12" /><app-skeleton h="h-12" /></div>
+    </div>
+  } @else if (vm().state === 'error') {
+    <app-empty-state icon="error" title="Could not load this fabric" message="Please refresh the page and try again." ctaLabel="Back to shop" ctaLink="/shop" />
+  } @else if (vm().state === 'missing') {
+    <app-empty-state icon="search_off" title="Fabric not found" message="This fabric may have been removed or the link is wrong." ctaLabel="Browse all fabrics" ctaLink="/shop" />
+  } @else if (vm().product; as p) {
+    @if (v(); as cur) {
+      <app-breadcrumb [items]="[{ label: 'Home', link: '/' }, { label: 'Shop', link: '/shop' }, { label: p.name + ' - ' + cur.color }]" />
+
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-start">
+        <!-- Gallery -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="aspect-square w-full rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+            @if (images().length > 0) {
+              <img [src]="images()[imgSel()]" [alt]="p.name + ' in ' + cur.color" class="w-full h-full object-cover">
+            } @else {
+              <div class="w-full h-full flex flex-col items-center justify-center gap-2 transition-colors duration-150" [style.background-color]="cur.hex" role="img" [attr.aria-label]="p.name + ' in ' + cur.color">
+                <span class="material-symbols-outlined text-[64px] text-white/30">texture</span>
+                <span class="font-label text-label-sm uppercase text-white/60">Photo coming soon</span>
+              </div>
+            }
+          </div>
+          @if (images().length > 1) {
+            <div class="grid grid-cols-5 gap-gutter-sm">
+              @for (img of images(); track img; let i = $index) {
+                <button type="button" (click)="imgSel.set(i)" [attr.aria-label]="'Show photo ' + (i + 1)"
+                  class="aspect-square rounded-sm overflow-hidden border-2"
+                  [class]="i === imgSel() ? 'border-light-primary' : 'border-light-outline-variant'">
+                  <img [src]="img" [alt]="p.name + ' photo ' + (i + 1)" class="w-full h-full object-cover" loading="lazy">
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Info -->
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase text-light-secondary">{{ p.brand }}</span>
+              @if (cur.stockSuits <= 0) { <app-status-chip tone="error">Out of stock</app-status-chip> }
+              @else if (cur.stockSuits <= 5) { <app-status-chip tone="warn">Low stock · {{ cur.stockSuits }} left</app-status-chip> }
+              @else { <app-status-chip tone="success">In stock</app-status-chip> }
+            </div>
+            <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">{{ p.name }} - {{ cur.color }}</h1>
+          </div>
+
+          <div class="flex flex-wrap items-baseline gap-gutter-md border-y border-light-outline-variant py-gutter-md">
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ unitPrice() | rs }}</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">{{ length() === 'double' ? '1 double suit (9 m)' : '1 suit (4.5 m)' }}</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Color: <strong>{{ cur.color }}</strong></span>
+            <app-color-swatches [colors]="swatches()" [selected]="index()" (selectedChange)="pick($event)" size="lg" />
+            <span class="font-body text-body-sm text-light-on-surface-variant">Colors may vary slightly by screen.</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface">Length</span>
+              <a routerLink="/suit-length-guide" class="font-label text-body-sm text-light-secondary underline underline-offset-4">Suit length guide</a>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Length">
+              @for (o of lengths; track o.key) {
+                <button type="button" role="radio" [attr.aria-checked]="length() === o.key" (click)="setLength(o.key)"
+                  class="min-h-[48px] rounded-sm bg-light-surface-container-lowest font-label text-label-md"
+                  [class]="length() === o.key ? 'border-2 border-light-primary text-light-on-surface' : 'border border-light-outline-variant text-light-on-surface-variant'">{{ o.label }}</button>
+              }
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <span class="font-label text-label-md text-light-on-surface">Quantity</span>
+              <app-quantity-stepper [value]="qtyEff()" (valueChange)="qty.set($event)" [min]="1" [max]="canBuy() ? maxQty() : 1" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            @if (canBuy()) {
+              <button type="button" (click)="add()"
+                class="w-full min-h-[48px] rounded-sm bg-light-primary text-light-on-primary border border-taupe-gold/70 font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150">
+                Add to cart · {{ total() | rs }}
+              </button>
+            } @else {
+              <button type="button" disabled class="w-full min-h-[48px] rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-lg cursor-not-allowed">
+                {{ cur.stockSuits > 0 ? 'Not enough stock for a double suit' : 'Out of stock' }}
+              </button>
+            }
+            <a [href]="waLink()" target="_blank" rel="noopener"
+              class="w-full min-h-[48px] rounded-sm border border-light-primary text-light-primary font-label text-label-lg flex items-center justify-center gap-2 hover:bg-light-secondary-container transition-colors duration-150">
+              <span class="material-symbols-outlined">chat_bubble</span>
+              <span>{{ cur.stockSuits > 0 ? 'Order on WhatsApp' : 'Ask when it is back' }}</span>
+            </a>
+          </div>
+
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex items-center gap-gutter-sm font-body text-body-sm">
+            <span class="material-symbols-outlined text-light-secondary shrink-0">local_shipping</span>
+            <span>Free delivery above Rs. 6,000 · Standard Rs. 250 (3-5 working days) · Cash on delivery available.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <section class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex gap-gutter-xl border-b border-light-outline-variant overflow-x-auto" role="tablist">
+          @for (t of tabs; track t.key) {
+            <button type="button" role="tab" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)"
+              class="pb-3 min-h-[44px] whitespace-nowrap font-label text-label-lg border-b-2"
+              [class]="tab() === t.key ? 'border-light-primary text-light-on-surface' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'">{{ t.label }}</button>
+          }
+        </div>
+        @switch (tab()) {
+          @case ('desc') { <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">{{ p.description }}</p> }
+          @case ('details') {
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg max-w-3xl">
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md">
+                <span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Composition</span>
+                <span class="font-body text-body-md mt-1 block">{{ p.composition }}</span>
+              </div>
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md">
+                <span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Width</span>
+                <span class="font-body text-body-md mt-1 block">{{ p.width }}</span>
+              </div>
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md">
+                <span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Season</span>
+                <span class="font-body text-body-md mt-1 block">{{ p.season }}</span>
+              </div>
+            </div>
+          }
+          @case ('care') { <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">Soak in cold water for 20 minutes before stitching. Machine wash cold on a gentle cycle, line dry in shade, and press on medium heat.</p> }
+          @case ('delivery') { <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">Standard delivery Rs. 250 (3-5 working days). Express Rs. 450 (1-2 working days). Free delivery on orders above Rs. 6,000. Exchange within 7 days for uncut and unopened fabric only.</p> }
+        }
+      </section>
+
+      <!-- Reviews -->
+      <section class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md">Customer reviews</h2>
+        <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-lg">
+          <p class="font-body text-body-md text-light-on-surface-variant">No reviews yet.</p>
+        </div>
+      </section>
+
+      <!-- Related -->
+      @if (vm().related.length > 0) {
+        <section class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md">You may also like</h2>
+            <a routerLink="/shop" class="font-label text-label-md text-light-secondary underline underline-offset-4">View all fabrics</a>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+            @for (r of vm().related; track r.id) { <app-product-card [product]="r" /> }
+          </div>
+        </section>
+      }
+    }
+  }
+</div>

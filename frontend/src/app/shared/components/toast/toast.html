@@ -1,0 +1,13 @@
+﻿<div class="fixed z-[60] top-4 inset-x-4 md:inset-x-auto md:right-6 md:w-[360px] flex flex-col gap-gutter-sm pointer-events-none" aria-live="polite">
+  @for (t of toast.items(); track t.id) {
+    <div role="status" class="pointer-events-auto flex items-start gap-gutter-sm p-gutter-md rounded border bg-light-surface-container-lowest shadow-[0_8px_24px_rgba(59,47,42,0.12)]"
+      [class]="t.kind === 'success' ? 'border-success/40' : t.kind === 'error' ? 'border-error/40' : 'border-light-outline-variant'">
+      <span class="material-symbols-outlined text-[20px]"
+        [class]="t.kind === 'success' ? 'text-success' : t.kind === 'error' ? 'text-error' : 'text-light-secondary'">{{ t.kind === 'success' ? 'check_circle' : t.kind === 'error' ? 'error' : 'info' }}</span>
+      <p class="flex-1 font-body text-body-sm text-light-on-surface">{{ t.text }}</p>
+      <button type="button" (click)="toast.dismiss(t.id)" aria-label="Dismiss" class="text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+  }
+</div>

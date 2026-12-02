@@ -1,0 +1,712 @@
+﻿HH fabrics - project context (12/01/2026 18:16:59)
+
+===== VERSIONS =====
+> node -v
+v24.16.0
+
+> npm -v
+11.13.0
+
+> git --version
+git version 2.54.0.windows.1
+
+> ng version
+
+     _                      _                 ____ _     ___
+    / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
+   / Γû│ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
+  / ___ \| | | | (_| | |_| | | (_| | |      | |___| |___ | |
+ /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
+                |___/
+    
+
+Angular CLI       : 22.3.0
+Node.js           : 24.16.0
+Package Manager   : npm 11.13.0
+Operating System  : win32 x64
+
+
+
+> php -v
+PHP 8.5.9 (cli) (built: Jul 28 2026 13:21:17) (NTS Visual C++ 2022 x64)
+Copyright (c) The PHP Group
+Built by The PHP Group
+Zend Engine v4.5.9, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.9, Copyright (c), by Zend Technologies
+
+> composer -V
+Composer version 2.10.1 2026-06-04 10:25:59
+composer : PHP version 8.5.9 (C:\php8.5\php.exe)
+At line:1 char:1
++ composer -V 2>&1
++ ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PHP version 8.5.9 (C:\php8.5\php.exe):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Run the "diagnose" command to get more detailed diagnostics output.
+
+> mysql --version
+NOT INSTALLED
+
+===== FOLDER TREE (node_modules, vendor, .git, .angular, dist hidden) =====
+\backend\
+\design\
+\docs\
+\frontend\
+\design\assets\
+\design\photos\
+\design\stitch\
+\docs\CONTEXT.txt
+\frontend\public\
+\frontend\src\
+\frontend\.editorconfig
+\frontend\.gitignore
+\frontend\.postcssrc.json
+\frontend\.prettierrc
+\frontend\angular.json
+\frontend\package-lock.json
+\frontend\package.json
+\frontend\README.md
+\frontend\tsconfig.app.json
+\frontend\tsconfig.json
+\frontend\tsconfig.spec.json
+\frontend\public\mock\
+\frontend\public\favicon.ico
+\frontend\public\logo.png
+\frontend\public\mock\categories.json
+\frontend\public\mock\products.json
+\frontend\src\app\
+\frontend\src\index.html
+\frontend\src\main.server.ts
+\frontend\src\main.ts
+\frontend\src\server.ts
+\frontend\src\styles.css
+\frontend\src\app\core\
+\frontend\src\app\features\
+\frontend\src\app\layouts\
+\frontend\src\app\shared\
+\frontend\src\app\app.config.server.ts
+\frontend\src\app\app.config.ts
+\frontend\src\app\app.css
+\frontend\src\app\app.html
+\frontend\src\app\app.routes.server.ts
+\frontend\src\app\app.routes.ts
+\frontend\src\app\app.spec.ts
+\frontend\src\app\app.ts
+\frontend\src\app\core\config\
+\frontend\src\app\core\models\
+\frontend\src\app\core\services\
+\frontend\src\app\core\config\site.ts
+\frontend\src\app\core\models\catalog.ts
+\frontend\src\app\core\services\cart.ts
+\frontend\src\app\core\services\catalog.ts
+\frontend\src\app\core\services\toast.ts
+\frontend\src\app\core\services\ui.ts
+\frontend\src\app\features\catalog\
+\frontend\src\app\features\home\
+\frontend\src\app\features\system\
+\frontend\src\app\features\catalog\collection\
+\frontend\src\app\features\catalog\product-detail\
+\frontend\src\app\features\catalog\search-results\
+\frontend\src\app\features\catalog\shop\
+\frontend\src\app\features\catalog\collection\collection.html
+\frontend\src\app\features\catalog\collection\collection.ts
+\frontend\src\app\features\catalog\product-detail\product-detail.html
+\frontend\src\app\features\catalog\product-detail\product-detail.ts
+\frontend\src\app\features\catalog\search-results\search-results.html
+\frontend\src\app\features\catalog\search-results\search-results.ts
+\frontend\src\app\features\catalog\shop\shop.html
+\frontend\src\app\features\catalog\shop\shop.ts
+\frontend\src\app\features\home\home\
+\frontend\src\app\features\home\home\home.css
+\frontend\src\app\features\home\home\home.html
+\frontend\src\app\features\home\home\home.ts
+\frontend\src\app\features\system\styleguide\
+\frontend\src\app\features\system\styleguide\styleguide.html
+\frontend\src\app\features\system\styleguide\styleguide.ts
+\frontend\src\app\layouts\store-layout\
+\frontend\src\app\layouts\store-layout\store-layout.html
+\frontend\src\app\layouts\store-layout\store-layout.ts
+\frontend\src\app\shared\components\
+\frontend\src\app\shared\pipes\
+\frontend\src\app\shared\components\announcement-bar\
+\frontend\src\app\shared\components\bottom-tab-bar\
+\frontend\src\app\shared\components\breadcrumb\
+\frontend\src\app\shared\components\color-swatches\
+\frontend\src\app\shared\components\empty-state\
+\frontend\src\app\shared\components\footer\
+\frontend\src\app\shared\components\header\
+\frontend\src\app\shared\components\mega-menu\
+\frontend\src\app\shared\components\mobile-drawer\
+\frontend\src\app\shared\components\modal\
+\frontend\src\app\shared\components\price\
+\frontend\src\app\shared\components\product-card\
+\frontend\src\app\shared\components\product-listing\
+\frontend\src\app\shared\components\quantity-stepper\
+\frontend\src\app\shared\components\skeleton\
+\frontend\src\app\shared\components\status-chip\
+\frontend\src\app\shared\components\toast\
+\frontend\src\app\shared\components\whatsapp-button\
+\frontend\src\app\shared\components\announcement-bar\announcement-bar.html
+\frontend\src\app\shared\components\announcement-bar\announcement-bar.ts
+\frontend\src\app\shared\components\bottom-tab-bar\bottom-tab-bar.html
+\frontend\src\app\shared\components\bottom-tab-bar\bottom-tab-bar.ts
+\frontend\src\app\shared\components\breadcrumb\breadcrumb.html
+\frontend\src\app\shared\components\breadcrumb\breadcrumb.ts
+\frontend\src\app\shared\components\color-swatches\color-swatches.html
+\frontend\src\app\shared\components\color-swatches\color-swatches.ts
+\frontend\src\app\shared\components\empty-state\empty-state.html
+\frontend\src\app\shared\components\empty-state\empty-state.ts
+\frontend\src\app\shared\components\footer\footer.html
+\frontend\src\app\shared\components\footer\footer.ts
+\frontend\src\app\shared\components\header\header.html
+\frontend\src\app\shared\components\header\header.ts
+\frontend\src\app\shared\components\mega-menu\mega-menu.html
+\frontend\src\app\shared\components\mega-menu\mega-menu.ts
+\frontend\src\app\shared\components\mobile-drawer\mobile-drawer.html
+\frontend\src\app\shared\components\mobile-drawer\mobile-drawer.ts
+\frontend\src\app\shared\components\modal\modal.html
+\frontend\src\app\shared\components\modal\modal.ts
+\frontend\src\app\shared\components\price\price.ts
+\frontend\src\app\shared\components\product-card\product-card.html
+\frontend\src\app\shared\components\product-card\product-card.ts
+\frontend\src\app\shared\components\product-listing\product-listing.html
+\frontend\src\app\shared\components\product-listing\product-listing.ts
+\frontend\src\app\shared\components\quantity-stepper\quantity-stepper.html
+\frontend\src\app\shared\components\quantity-stepper\quantity-stepper.ts
+\frontend\src\app\shared\components\skeleton\skeleton.ts
+\frontend\src\app\shared\components\status-chip\status-chip.ts
+\frontend\src\app\shared\components\toast\toast.html
+\frontend\src\app\shared\components\toast\toast.ts
+\frontend\src\app\shared\components\whatsapp-button\whatsapp-button.html
+\frontend\src\app\shared\components\whatsapp-button\whatsapp-button.ts
+\frontend\src\app\shared\pipes\rs-currency.ts
+
+===== ANGULAR FILES (lines of code, small number = still empty stub) =====
+   10  \frontend\src\app\app.config.server.ts
+   11  \frontend\src\app\app.config.ts
+    1  \frontend\src\app\app.html
+    7  \frontend\src\app\app.routes.server.ts
+   16  \frontend\src\app\app.routes.ts
+   11  \frontend\src\app\app.ts
+   32  \frontend\src\app\core\config\site.ts
+   16  \frontend\src\app\core\models\catalog.ts
+   29  \frontend\src\app\core\services\cart.ts
+   21  \frontend\src\app\core\services\catalog.ts
+   15  \frontend\src\app\core\services\toast.ts
+    8  \frontend\src\app\core\services\ui.ts
+   12  \frontend\src\app\features\catalog\collection\collection.html
+   34  \frontend\src\app\features\catalog\collection\collection.ts
+  151  \frontend\src\app\features\catalog\product-detail\product-detail.html
+   96  \frontend\src\app\features\catalog\product-detail\product-detail.ts
+   18  \frontend\src\app\features\catalog\search-results\search-results.html
+   22  \frontend\src\app\features\catalog\search-results\search-results.ts
+    8  \frontend\src\app\features\catalog\shop\shop.html
+   11  \frontend\src\app\features\catalog\shop\shop.ts
+  119  \frontend\src\app\features\home\home\home.html
+   42  \frontend\src\app\features\home\home\home.ts
+   46  \frontend\src\app\features\system\styleguide\styleguide.html
+   40  \frontend\src\app\features\system\styleguide\styleguide.ts
+   12  \frontend\src\app\layouts\store-layout\store-layout.html
+   25  \frontend\src\app\layouts\store-layout\store-layout.ts
+    6  \frontend\src\app\shared\components\announcement-bar\announcement-bar.html
+    9  \frontend\src\app\shared\components\announcement-bar\announcement-bar.ts
+   14  \frontend\src\app\shared\components\bottom-tab-bar\bottom-tab-bar.html
+   18  \frontend\src\app\shared\components\bottom-tab-bar\bottom-tab-bar.ts
+   14  \frontend\src\app\shared\components\breadcrumb\breadcrumb.html
+    9  \frontend\src\app\shared\components\breadcrumb\breadcrumb.ts
+   13  \frontend\src\app\shared\components\color-swatches\color-swatches.html
+   14  \frontend\src\app\shared\components\color-swatches\color-swatches.ts
+   10  \frontend\src\app\shared\components\empty-state\empty-state.html
+   14  \frontend\src\app\shared\components\empty-state\empty-state.ts
+   72  \frontend\src\app\shared\components\footer\footer.html
+   26  \frontend\src\app\shared\components\footer\footer.ts
+   58  \frontend\src\app\shared\components\header\header.html
+   15  \frontend\src\app\shared\components\header\header.ts
+   43  \frontend\src\app\shared\components\mega-menu\mega-menu.html
+   16  \frontend\src\app\shared\components\mega-menu\mega-menu.ts
+   58  \frontend\src\app\shared\components\mobile-drawer\mobile-drawer.html
+   25  \frontend\src\app\shared\components\mobile-drawer\mobile-drawer.ts
+   16  \frontend\src\app\shared\components\modal\modal.html
+   15  \frontend\src\app\shared\components\modal\modal.ts
+   11  \frontend\src\app\shared\components\price\price.ts
+   29  \frontend\src\app\shared\components\product-card\product-card.html
+   22  \frontend\src\app\shared\components\product-card\product-card.ts
+   66  \frontend\src\app\shared\components\product-listing\product-listing.html
+   82  \frontend\src\app\shared\components\product-listing\product-listing.ts
+   11  \frontend\src\app\shared\components\quantity-stepper\quantity-stepper.html
+   12  \frontend\src\app\shared\components\quantity-stepper\quantity-stepper.ts
+    9  \frontend\src\app\shared\components\skeleton\skeleton.ts
+   14  \frontend\src\app\shared\components\status-chip\status-chip.ts
+   13  \frontend\src\app\shared\components\toast\toast.html
+    7  \frontend\src\app\shared\components\toast\toast.ts
+    4  \frontend\src\app\shared\components\whatsapp-button\whatsapp-button.html
+    7  \frontend\src\app\shared\components\whatsapp-button\whatsapp-button.ts
+    7  \frontend\src\app\shared\pipes\rs-currency.ts
+
+===== KEY FILES =====
+
+--- frontend\package.json ---
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "serve:ssr:frontend": "node dist/frontend/server/server.mjs"
+  },
+  "private": true,
+  "packageManager": "npm@11.13.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "express": "^5.1.0",
+    "postcss": "^8.5.34",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "^4.3.5",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.12.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}
+
+
+--- frontend\angular.json ---
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "frontend": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.css"
+            ],
+            "server": "src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": []
+            },
+            "ssr": {
+              "entry": "src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "frontend:build:production"
+            },
+            "development": {
+              "buildTarget": "frontend:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}
+
+
+--- frontend\src\styles.css ---
+@import "tailwindcss";
+
+/* HH fabrics design tokens (names match the Stitch export, so Stitch classes port 1:1) */
+@theme {
+  --color-espresso-brown: #3B2F2A;
+  --color-taupe-gold: #B59F83;
+  --color-linen-off-white: #F5F1EA;
+  --color-warm-linen: #D9D2C7;
+  --color-accent: #B59F83;
+  --color-on-accent: #241915;
+  --color-success: #6B7F5A;
+  --color-on-success: #0B0B0B;
+  --color-error: #A8483B;
+  --color-on-error: #FFFFFF;
+
+  --color-light-primary: #3B2F2A;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #51443E;
+  --color-light-on-primary-container: #F5F1EA;
+  --color-light-secondary: #6D5B43;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #EAE3D8;
+  --color-light-on-secondary-container: #3B2F2A;
+  --color-light-background: #F5F1EA;
+  --color-light-on-background: #3B2F2A;
+  --color-light-surface: #F5F1EA;
+  --color-light-on-surface: #3B2F2A;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #EFEAE1;
+  --color-light-surface-container: #D9D2C7;
+  --color-light-surface-container-high: #CFC7BA;
+  --color-light-on-surface-variant: #5E524C;
+  --color-light-outline: #8C7F78;
+  --color-light-outline-variant: #D9D2C7;
+
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 16px;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+
+  --text-display-lg: 52px;            --text-display-lg--line-height: 60px;  --text-display-lg--letter-spacing: -0.5px;  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 34px;     --text-display-lg-mobile--line-height: 39px; --text-display-lg-mobile--letter-spacing: -0.25px; --text-display-lg-mobile--font-weight: 600;
+  --text-headline-lg: 40px;           --text-headline-lg--line-height: 46px; --text-headline-lg--letter-spacing: -0.25px; --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 28px;    --text-headline-lg-mobile--line-height: 32px; --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md-desktop: 30px;   --text-headline-md-desktop--line-height: 35px; --text-headline-md-desktop--font-weight: 600;
+  --text-headline-md: 22px;           --text-headline-md--line-height: 26px; --text-headline-md--font-weight: 600;
+  --text-title-lg-desktop: 22px;      --text-title-lg-desktop--line-height: 26px; --text-title-lg-desktop--font-weight: 600;
+  --text-title-lg: 18px;              --text-title-lg--line-height: 22px;    --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;              --text-title-md--line-height: 24px;    --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;               --text-body-lg--line-height: 26px;
+  --text-body-md: 16px;               --text-body-md--line-height: 26px;
+  --text-body-sm: 14px;               --text-body-sm--line-height: 22px;
+  --text-label-lg: 16px;              --text-label-lg--line-height: 20px;    --text-label-lg--letter-spacing: 0.1px; --text-label-lg--font-weight: 500;
+  --text-label-md: 14px;              --text-label-md--line-height: 18px;    --text-label-md--letter-spacing: 0.4px; --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;              --text-label-sm--line-height: 16px;    --text-label-sm--letter-spacing: 1.2px; --text-label-sm--font-weight: 500;
+}
+
+/* Design system: bare "rounded" = 8px (cards, panels) */
+@layer utilities { .rounded { border-radius: 8px; } }
+
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--color-light-surface);
+  color: var(--color-light-on-surface);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-headline); color: var(--color-light-on-surface); }
+.material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400; user-select: none; }
+:focus-visible { outline: 2px solid var(--color-taupe-gold); outline-offset: 2px; }
+
+
+--- frontend\src\index.html ---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HH fabrics | Premium Men's Shalwar Kameez Fabric</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+
+--- frontend\src\app\app.config.ts ---
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideClientHydration } from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes), provideHttpClient(withFetch()), provideClientHydration()
+  ]
+};
+
+
+
+--- frontend\src\app\app.routes.ts ---
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./layouts/store-layout/store-layout').then(m => m.StoreLayout),
+    children: [
+      { path: '', loadComponent: () => import('./features/home/home/home').then(m => m.Home) },
+      { path: 'shop', loadComponent: () => import('./features/catalog/shop/shop').then(m => m.Shop) },
+      { path: 'shop/:category', loadComponent: () => import('./features/catalog/collection/collection').then(m => m.Collection) },
+      { path: 'colors/:color', loadComponent: () => import('./features/catalog/collection/collection').then(m => m.Collection) },
+      { path: 'product/:slug', loadComponent: () => import('./features/catalog/product-detail/product-detail').then(m => m.ProductDetail) },
+      { path: 'search', loadComponent: () => import('./features/catalog/search-results/search-results').then(m => m.SearchResults) },
+      { path: 'styleguide', loadComponent: () => import('./features/system/styleguide/styleguide').then(m => m.Styleguide) },
+    ],
+  },
+];
+
+
+--- frontend\src\app\core\config\site.ts ---
+// TODO: replace the dummy contact details with the real ones before launch.
+export const SITE = {
+  name: 'HH fabrics',
+  phone: '+92 300 4128910',
+  whatsappNumber: '923004128910',
+  email: 'care@hhfabrics.pk',
+  address: 'Azam Cloth Market, Lahore',
+  hours: 'Monâ€“Sat, 10:00 AM â€“ 8:00 PM',
+  freeDeliveryAbove: 6000,
+  social: { instagram: '#', facebook: '#', tiktok: '#' },
+};
+
+export const NAV_SHOP = [
+  { name: 'Wash & Wear', slug: 'wash-and-wear', items: [
+    { name: 'Bristol Textured', slug: 'bristol-textured' },
+    { name: 'Fantasy Latha', slug: 'fantasy-latha' },
+    { name: 'Four Season', slug: 'four-season' } ] },
+  { name: 'Cotton', slug: 'cotton', items: [] },
+  { name: 'Boski', slug: 'boski', items: [] },
+  { name: 'Winter', slug: 'winter', items: [] },
+];
+
+// TODO: keep only the colors that are really in stock.
+export const NAV_COLORS = [
+  { name: 'Black', slug: 'black', hex: '#1C1C1E' },
+  { name: 'Maroon', slug: 'maroon', hex: '#5A2A3A' },
+  { name: 'Navy', slug: 'navy', hex: '#1F2D4A' },
+  { name: 'Mustard', slug: 'mustard', hex: '#B9803A' },
+  { name: 'Brown', slug: 'brown', hex: '#5A3E33' },
+  { name: 'Teal', slug: 'teal', hex: '#2F6F8A' },
+  { name: 'Olive', slug: 'olive', hex: '#5A5F3A' },
+  { name: 'Taupe', slug: 'taupe', hex: '#9A8F78' },
+  { name: 'Grey', slug: 'grey', hex: '#6B6D70' },
+];
+
+
+--- frontend\src\app\core\models\catalog.ts ---
+export interface Category {
+  id: number; name: string; slug: string; image: string; productCount: number;
+}
+export interface Variant {
+  id: number; sku: string; color: string; hex: string;
+  stockSuits: number; price: number; images: string[];
+}
+export interface Product {
+  id: number; slug: string; name: string; brand: string; categorySlug: string;
+  description: string; composition: string; season: string; width: string;
+  pricePerSuit: number; variants: Variant[];
+}
+export interface CartLine {
+  variantId: number; productSlug: string; name: string; color: string;
+  image: string; price: number; qty: number; length: 'suit' | 'double';
+}
+
+
+--- frontend\src\app\core\services\cart.ts ---
+import { Injectable, PLATFORM_ID, computed, inject, signal } from "@angular/core";
+import { isPlatformBrowser } from "@angular/common";
+import { CartLine } from "../models/catalog";
+@Injectable({ providedIn: "root" })
+export class CartService {
+ private browser = isPlatformBrowser(inject(PLATFORM_ID));
+ lines = signal<CartLine[]>(this.load());
+ count = computed(() => this.lines().reduce((n, l) => n + l.qty, 0));
+ subtotal = computed(() => this.lines().reduce((s, l) => s + l.price * l.qty, 0));
+ delivery = computed(() => (this.subtotal() === 0 || this.subtotal() >= 6000) ? 0 : 250);
+ total = computed(() => this.subtotal() + this.delivery());
+ add(line: CartLine) {
+ const cur = this.lines();
+ const i = cur.findIndex(x => x.variantId === line.variantId && x.length === line.length);
+ this.lines.set(i >= 0 ? cur.map((x, k) => k === i ? { ...x, qty: x.qty + line.qty } : x) : [...cur, line]);
+ this.save();
+ }
+ remove(variantId: number) { this.lines.set(this.lines().filter(l => l.variantId !== variantId)); this.save(); }
+ setQty(variantId: number, qty: number) {
+ this.lines.set(this.lines().map(l => l.variantId === variantId ? { ...l, qty: Math.max(1, qty) } : l));
+ this.save();
+ }
+ clear() { this.lines.set([]); this.save(); }
+ private load(): CartLine[] {
+ if (!this.browser) return [];
+ try { return JSON.parse(localStorage.getItem("hh_cart") ?? "[]"); } catch { return []; }
+ }
+ private save() { if (this.browser) localStorage.setItem("hh_cart", JSON.stringify(this.lines())); }
+}
+
+
+--- frontend\src\app\core\services\catalog.ts ---
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs';
+import { Category, Product } from '../models/catalog';
+
+// Backend tayyar hone par useMock = false karein.
+export const API = { useMock: true, base: 'http://localhost:8000/api/v1' };
+
+@Injectable({ providedIn: 'root' })
+export class CatalogService {
+  private http = inject(HttpClient);
+
+  categories() {
+    return this.http.get<Category[]>(API.useMock ? '/mock/categories.json' : `${API.base}/categories`);
+  }
+  products(categorySlug?: string) {
+    const url = API.useMock ? '/mock/products.json' : `${API.base}/products`;
+    return this.http.get<Product[]>(url).pipe(
+      map(list => (categorySlug ? list.filter(p => p.categorySlug === categorySlug) : list)));
+  }
+  product(slug: string) {
+    return this.products().pipe(map(list => list.find(p => p.slug === slug)));
+  }
+}
+
+
+--- frontend\src\app\core\services\toast.ts ---
+import { Injectable, signal } from '@angular/core';
+
+export interface ToastMsg { id: number; text: string; kind: 'success' | 'error' | 'info'; }
+
+@Injectable({ providedIn: 'root' })
+export class ToastService {
+  items = signal<ToastMsg[]>([]);
+  private n = 0;
+  show(text: string, kind: ToastMsg['kind'] = 'info', ms = 3500) {
+    const id = ++this.n;
+    this.items.update(l => [...l, { id, text, kind }]);
+    setTimeout(() => this.dismiss(id), ms);
+  }
+  success(t: string) { this.show(t, 'success'); }
+  error(t: string) { this.show(t, 'error'); }
+  dismiss(id: number) { this.items.update(l => l.filter(x => x.id !== id)); }
+}
+
+
+--- frontend\src\app\core\services\ui.ts ---
+import { Injectable, signal } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class UiService {
+  mega = signal<'shop' | 'colors' | null>(null);
+  drawerOpen = signal(false);
+  toggleMega(k: 'shop' | 'colors') { this.mega.update(c => (c === k ? null : k)); }
+  closeAll() { this.mega.set(null); this.drawerOpen.set(false); }
+}
+
+
+--- frontend\public\mock\categories.json ---
+[
+  {"id":1,"name":"Wash and Wear","slug":"wash-and-wear","image":"","productCount":3},
+  {"id":2,"name":"Cotton","slug":"cotton","image":"","productCount":0},
+  {"id":3,"name":"Boski","slug":"boski","image":"","productCount":0},
+  {"id":4,"name":"Winter","slug":"winter","image":"","productCount":0}
+]
+
+--- frontend\public\mock\products.json ---
+[
+  {"id":1,"slug":"bristol-textured","name":"Bristol Textured","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"Textured slub weave with a soft hand feel. Wash and wear.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":101,"sku":"BR-BLK-45","color":"Black","hex":"#1C1C1E","stockSuits":28,"price":4850,"images":[]},
+    {"id":102,"sku":"BR-MRN-45","color":"Maroon","hex":"#5A2A3A","stockSuits":12,"price":4850,"images":[]},
+    {"id":103,"sku":"BR-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":22,"price":4850,"images":[]},
+    {"id":104,"sku":"BR-MST-45","color":"Mustard","hex":"#B9803A","stockSuits":3,"price":4850,"images":[]}
+   ]},
+  {"id":2,"slug":"fantasy-latha","name":"Fantasy Latha","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"Smooth latha finish for everyday wear.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":201,"sku":"FL-BLK-45","color":"Black","hex":"#1C1C1E","stockSuits":15,"price":4850,"images":[]},
+    {"id":202,"sku":"FL-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":9,"price":4850,"images":[]},
+    {"id":203,"sku":"FL-GRY-45","color":"Grey","hex":"#6B6D70","stockSuits":20,"price":4850,"images":[]}
+   ]},
+  {"id":3,"slug":"four-season","name":"Four Season","brand":"HH fabrics","categorySlug":"wash-and-wear",
+   "description":"A year-round weave that stays comfortable in every season.",
+   "composition":"To be confirmed","season":"All season","width":"To be confirmed","pricePerSuit":4850,
+   "variants":[
+    {"id":301,"sku":"FS-NVY-45","color":"Navy","hex":"#1F2D4A","stockSuits":18,"price":4850,"images":[]},
+    {"id":302,"sku":"FS-OLV-45","color":"Olive","hex":"#5A5F3A","stockSuits":0,"price":4850,"images":[]},
+    {"id":303,"sku":"FS-TPE-45","color":"Taupe","hex":"#9A8F78","stockSuits":6,"price":4850,"images":[]}
+   ]}
+]
+
+===== LARAVEL (migrations, models, routes) =====
+backend not created yet
+
+===== GIT =====
+?? docs/
+
+2306286 feat: frontend F1 to F4
+

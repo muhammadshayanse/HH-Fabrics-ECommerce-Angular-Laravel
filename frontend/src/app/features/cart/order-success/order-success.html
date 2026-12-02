@@ -1,0 +1,65 @@
+﻿<section class="w-full max-w-[760px] mx-auto px-page-margin py-gutter-xl md:py-section">
+  @if (order(); as o) {
+    <div class="flex flex-col items-center text-center gap-gutter-md">
+      <span class="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[36px] text-success" style="font-variation-settings: 'FILL' 1">check_circle</span>
+      </span>
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg">Order #{{ o.orderNo }}</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant max-w-[52ch]">
+        Thank you for your order, {{ o.customerName }}. We have received it and will confirm dispatch details on WhatsApp shortly.
+      </p>
+    </div>
+
+    <dl class="mt-section grid gap-gutter-md sm:grid-cols-3">
+      <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+        <dt class="font-label text-label-sm uppercase text-light-on-surface-variant">Estimated delivery</dt>
+        <dd class="mt-1 font-label text-label-lg">{{ eta() }}</dd>
+      </div>
+      <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+        <dt class="font-label text-label-sm uppercase text-light-on-surface-variant">Payment method</dt>
+        <dd class="mt-1 font-label text-label-lg">{{ payLabel() }}</dd>
+      </div>
+      <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+        <dt class="font-label text-label-sm uppercase text-light-on-surface-variant">Deliver to</dt>
+        <dd class="mt-1 font-label text-label-lg">{{ o.city }}</dd>
+      </div>
+    </dl>
+
+    @if (o.payment !== 'cod') {
+      <p class="mt-gutter-lg rounded border border-taupe-gold/40 bg-taupe-gold/15 px-gutter-lg py-gutter-md font-body text-body-sm">
+        We will send the {{ payLabel() }} payment details to {{ o.phone }} on WhatsApp.
+      </p>
+    }
+
+    <div class="mt-section rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl">
+      <h2 class="font-headline text-headline-md mb-gutter-lg">Order Summary</h2>
+      <ul class="flex flex-col gap-gutter-md font-body text-body-md">
+        @for (l of o.lines; track l.variantId + '-' + l.length) {
+          <li class="flex justify-between gap-gutter-md">
+            <span>{{ l.name }} &mdash; {{ l.color }} ({{ l.length === 'double' ? '9 m' : '4.5 m' }}) &times; {{ l.qty }}</span>
+            <span class="tabular-nums shrink-0">{{ l.price * l.qty | rs }}</span>
+          </li>
+        }
+      </ul>
+      <dl class="mt-gutter-lg flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-lg font-body text-body-md">
+        <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ o.subtotal | rs }}</dd></div>
+        <div class="flex justify-between"><dt>Delivery</dt>
+          <dd class="tabular-nums">@if (o.deliveryFee === 0) { <span class="text-success font-medium">Free</span> } @else { {{ o.deliveryFee | rs }} }</dd></div>
+        <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
+          <dt>Total</dt><dd class="tabular-nums">{{ o.total | rs }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="mt-section flex flex-col sm:flex-row gap-gutter-md">
+      <a [href]="waLink()" target="_blank" rel="noopener"
+         class="flex-1 flex items-center justify-center gap-gutter-sm min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px]">chat</span> WhatsApp Support
+      </a>
+      <a routerLink="/shop"
+         class="flex-1 flex items-center justify-center min-h-[48px] rounded-sm border border-taupe-gold font-label text-label-lg">Continue shopping</a>
+    </div>
+  } @else {
+    <app-empty-state icon="search_off" title="We could not find this order"
+      message="This order was placed on a different device or has expired." ctaLabel="Continue shopping" ctaLink="/shop" />
+  }
+</section>
