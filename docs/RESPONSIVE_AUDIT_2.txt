@@ -1,0 +1,41 @@
+RESPONSIVE AUDIT 2  12/03/2026 13:34:10
+
+=== TABLE (mobile par scroll wrapper chahiye) ===
+
+=== flex row bina wrap/breakpoint (justify-between) ===
+src\app\features\cart\cart\cart.html:44  <div class="flex items-start justify-between gap-gutter-md">
+src\app\features\cart\cart\cart.html:54  <div class="flex items-center justify-between gap-gutter-md mt-auto">
+src\app\features\cart\cart\cart.html:80  <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd></div>
+src\app\features\cart\cart\cart.html:81  <div class="flex justify-between">
+src\app\features\cart\cart\cart.html:88  <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
+src\app\features\cart\checkout\checkout.html:2  <div class="flex items-center justify-between mb-gutter-xl">
+src\app\features\cart\checkout\checkout.html:98  <li class="flex justify-between gap-gutter-md">
+src\app\features\cart\checkout\checkout.html:105  <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd></div>
+src\app\features\cart\checkout\checkout.html:106  <div class="flex justify-between">
+src\app\features\cart\checkout\checkout.html:110  <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
+src\app\features\cart\order-success\order-success.html:38  <li class="flex justify-between gap-gutter-md">
+src\app\features\cart\order-success\order-success.html:45  <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ o.subtotal | rs }}</dd></div>
+src\app\features\cart\order-success\order-success.html:46  <div class="flex justify-between"><dt>Delivery</dt>
+src\app\features\cart\order-success\order-success.html:48  <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
+src\app\features\catalog\product-detail\product-detail.html:44  <div class="flex items-center justify-between gap-gutter-sm">
+src\app\features\catalog\product-detail\product-detail.html:65  <div class="flex items-center justify-between">
+src\app\features\catalog\product-detail\product-detail.html:76  <div class="flex items-center justify-between pt-2">
+src\app\features\catalog\product-detail\product-detail.html:150  <div class="flex items-center justify-between">
+src\app\features\home\home\home.html:48  <div class="flex items-end justify-between gap-gutter-md mb-gutter-xl">
+src\app\features\home\home\home.html:75  <div class="flex items-end justify-between gap-gutter-md mb-gutter-xl">
+src\app\shared\components\modal\modal.html:6  <div class="flex items-start justify-between gap-gutter-md">
+
+=== Fixed width w-64/72/80/96 bina breakpoint ===
+
+=== min-w-[###px] ===
+
+=== grid-cols-[...] custom ===
+
+=== h-screen / 100vh ===
+src\app\layouts\store-layout\store-layout.html:1  <div class="min-h-screen flex flex-col bg-light-surface">
+src\app\shared\components\mega-menu\mega-menu.html:2  <div (click)="ui.closeAll()" class="absolute inset-x-0 top-full h-screen bg-espresso-brown/20" aria-hidden="true"></div>
+
+=== Bade 4+ columns bina breakpoint ===
+src\app\features\catalog\product-detail\product-detail.html:29  <div class="grid grid-cols-5 gap-gutter-sm">
+src\app\shared\components\bottom-tab-bar\bottom-tab-bar.html:2  class="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 grid grid-cols-5 bg-light-surface-container-lowest border-t border-light-outline-variant">
+src\app\shared\components\mega-menu\mega-menu.html:27  <div class="grid grid-cols-9 gap-gutter-md flex-1">

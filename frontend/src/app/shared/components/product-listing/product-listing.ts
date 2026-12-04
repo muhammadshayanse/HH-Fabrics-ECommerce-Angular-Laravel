@@ -1,4 +1,4 @@
-﻿import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { CatalogService } from '../../../core/services/catalog';
@@ -6,13 +6,14 @@ import { Category, Product } from '../../../core/models/catalog';
 import { EmptyState } from '../empty-state/empty-state';
 import { ProductCard } from '../product-card/product-card';
 import { Skeleton } from '../skeleton/skeleton';
+import { Select } from '../select/select';
 
 type Load<T> = { state: 'loading' | 'ok' | 'error'; data: T };
 export const slugify = (s: string) => s.toLowerCase().trim().replace(/\s+/g, '-');
 
 @Component({
   selector: 'app-product-listing',
-  imports: [ProductCard, Skeleton, EmptyState],
+  imports: [ProductCard, Skeleton, EmptyState, Select],
   templateUrl: './product-listing.html',
 })
 export class ProductListing {
@@ -28,6 +29,12 @@ export class ProductListing {
   color = signal('');
   inStock = signal(false);
   sort = signal('featured');
+  sortOptions = [
+    { value: 'featured', label: 'Featured' },
+    { value: 'price-asc', label: 'Price: Low to High' },
+    { value: 'price-desc', label: 'Price: High to Low' },
+    { value: 'name', label: 'Name: A to Z' },
+  ];
 
   productsLoad = toSignal(
     this.catalog.products().pipe(

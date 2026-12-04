@@ -1,4 +1,5 @@
-﻿import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { AdminOps } from '../../../core/services/admin-ops';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
@@ -19,6 +20,9 @@ export class Home {
   private catalog = inject(CatalogService);
   site = SITE;
   colors = NAV_COLORS;
+  private ops = inject(AdminOps);
+  /** Pehla visible hero banner jis ki image set ho (Admin: Banners & homepage). */
+  heroBanner = computed(() => this.ops.banners().find(b => b.slot === 'hero' && b.active && !!b.image));
   wa = 'https://wa.me/' + SITE.whatsappNumber + '?text=' + encodeURIComponent('Hello HH fabrics, I need help choosing a fabric.');
 
   categories = toSignal(

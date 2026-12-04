@@ -1,6 +1,6 @@
-﻿import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 
-export interface SwatchColor { name: string; hex: string; }
+export interface SwatchColor { name: string; hex: string; soldOut?: boolean; }
 
 @Component({
   selector: 'app-color-swatches',
@@ -11,6 +11,8 @@ export class ColorSwatches {
   selected = model(0);
   max = input(0);
   size = input<'sm' | 'lg'>('sm');
-  visible = computed(() => (this.max() > 0 ? this.colors().slice(0, this.max()) : this.colors()));
+  expanded = signal(false);
+  visible = computed(() =>
+    this.max() > 0 && !this.expanded() ? this.colors().slice(0, this.max()) : this.colors());
   extra = computed(() => Math.max(0, this.colors().length - this.visible().length));
 }

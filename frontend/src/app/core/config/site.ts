@@ -1,13 +1,17 @@
 // TODO: replace the dummy contact details with the real ones before launch.
 export const SITE = {
   name: 'HH fabrics',
-  phone: '+92 300 4128910',
-  whatsappNumber: '923004128910',
-  email: 'care@hhfabrics.pk',
-  address: 'Azam Cloth Market, Lahore',
-  hours: 'Mon–Sat, 10:00 AM – 8:00 PM',
+  phone: '+92 307 2920092',
+  whatsappNumber: '923072920092',
+  email: 'hhfabrics.com@gmail.com',
+  address: 'Ghousia Market, Shop No. 4, Chagla Street, Kharadar, Karachi',
+  hours: 'Mon–Sat, 12:00 PM – 9:00 PM',
   freeDeliveryAbove: 6000,
-  social: { instagram: '#', facebook: '#', tiktok: '#' },
+  social: {
+    instagram: 'https://www.instagram.com/h.h_fabrics?fqnt=dmM5NHplMm82N3Fu',
+    facebook: 'https://www.facebook.com/share/1AS9KXARqS/',
+    tiktok: 'https://www.tiktok.com/@hh_fabrics.com?_r=1&_t=ZS-9BuseEWCsIW',
+  },
 };
 
 export const NAV_SHOP = [

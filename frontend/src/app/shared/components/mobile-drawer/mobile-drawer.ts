@@ -1,4 +1,4 @@
-import { Component, HostListener, effect, inject } from '@angular/core';
+﻿import { Component, HostListener, effect, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UiService } from '../../../core/services/ui';
@@ -24,3 +24,6 @@ export class MobileDrawer {
   }
   @HostListener('document:keydown.escape') onEsc() { this.ui.drawerOpen.set(false); }
 }
+
+
+

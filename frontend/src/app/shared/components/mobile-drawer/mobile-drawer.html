@@ -1,4 +1,4 @@
-﻿<div class="fixed inset-0 z-50 md:hidden" [class.pointer-events-none]="!ui.drawerOpen()">
+<div class="fixed inset-0 z-50 md:hidden" [class.pointer-events-none]="!ui.drawerOpen()">
   <div (click)="ui.drawerOpen.set(false)" aria-hidden="true"
     class="absolute inset-0 bg-espresso-brown/50 transition-opacity duration-250 ease-out"
     [class.opacity-0]="!ui.drawerOpen()"></div>
@@ -9,7 +9,7 @@
 
     <div class="h-16 shrink-0 px-page-margin flex items-center justify-between border-b border-light-outline-variant">
       <div class="flex items-center gap-gutter-sm">
-        <img src="/logo.webp" width="88" height="88" alt="HH fabrics monogram" class="w-9 h-9 rounded-sm object-contain border border-light-outline-variant">
+        <img src="/images/logo-mark.webp" width="68" height="48" alt="HH Fabrics monogram" class="h-12 w-auto rounded-sm">
         <span class="font-headline text-title-lg">HH fabrics</span>
       </div>
       <button type="button" (click)="ui.drawerOpen.set(false)" aria-label="Close menu"
@@ -62,5 +62,10 @@
     </div>
   </aside>
 </div>
+
+
+
+
+
 
 

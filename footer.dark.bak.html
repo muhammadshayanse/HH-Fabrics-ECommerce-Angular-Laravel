@@ -1,0 +1,91 @@
+﻿<footer class="bg-light-primary text-light-on-primary py-section mt-section">
+  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl flex flex-col gap-gutter-xl">
+
+    <div class="flex items-center gap-gutter-md" aria-hidden="true">
+      <div class="flex-1 h-0 border-t border-taupe-gold/40"></div>
+      <svg class="w-4 h-4 text-taupe-gold shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"></path></svg>
+      <div class="flex-1 h-0 border-t border-taupe-gold/40"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+
+      <div class="flex flex-col gap-gutter-sm">
+        <a routerLink="/" class="flex items-center gap-gutter-sm w-fit">
+          <img src="/logo-mark.webp" width="44" height="44" alt="HH Fabrics logo" class="w-11 h-11 rounded-sm object-contain bg-light-surface-container-lowest p-0.5 border border-taupe-gold/60 ring-1 ring-taupe-gold/20 shrink-0">
+          <span class="font-brand text-headline-md text-light-on-primary">HH Fabrics</span>
+        </a>
+        <p class="font-body text-body-sm text-light-on-primary/90">Premium unstitched fabric for men, delivered across Pakistan.</p>
+        <div class="flex items-center gap-gutter-sm pt-1">
+          <a [href]="site.social.instagram" target="_blank" rel="noopener" aria-label="HH Fabrics on Instagram" class="inline-flex items-center justify-center w-11 h-11 rounded-full hover:scale-105 transition-transform">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white" style="background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+            </span>
+          </a>
+          <a [href]="site.social.facebook" target="_blank" rel="noopener" aria-label="HH Fabrics on Facebook" class="inline-flex items-center justify-center w-11 h-11 rounded-full hover:scale-105 transition-transform">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-white" style="background-color: #1877F2;">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"></path></svg>
+            </span>
+          </a>
+          <a [href]="site.social.tiktok" target="_blank" rel="noopener" aria-label="HH Fabrics on TikTok" class="inline-flex items-center justify-center w-11 h-11 rounded-full hover:scale-105 transition-transform">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center border border-taupe-gold/40" style="background-color: #010101;">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                <path d="M15 3v10.5a4 4 0 1 1-3-3.87" stroke="#25F4EE" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M15 3c1 2.5 3 4 5 4" stroke="#FE2C55" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M15 3v10.5a4 4 0 1 1-3-3.87M15 3c1 2.5 3 4 5 4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" transform="translate(-0.4,-0.4)"></path>
+              </svg>
+            </span>
+          </a>
+          <a [href]="wa" target="_blank" rel="noopener" aria-label="HH Fabrics on WhatsApp" class="inline-flex items-center justify-center w-11 h-11 rounded-full hover:scale-105 transition-transform">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-white" style="background-color: #25D366;">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-5-4.3-5.1-4.5-.2-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5.2.5.8 1.9.9 2.1.1.2.1.4 0 .6-.1.2-.2.4-.3.5l-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.5 1.5.3.1.5.1.7-.1.2-.2.8-1 1-1.3.2-.3.4-.3.7-.2.3.1 1.8.8 2.1 1 .3.2.5.2.6.4.1.2.1.9-.1 1.5Z"></path></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <nav aria-label="Shop" class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm uppercase text-taupe-gold">Shop</span>
+        <a routerLink="/shop" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">All Fabrics</a>
+        <a routerLink="/search" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Search</a>
+        <a routerLink="/swatch-request" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Request a Swatch</a>
+        <a routerLink="/account/wishlist" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Wishlist</a>
+        <a routerLink="/account" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">My Account</a>
+      </nav>
+
+      <nav aria-label="Help" class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm uppercase text-taupe-gold">Help</span>
+        <a routerLink="/track-order" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Track Order</a>
+        <a routerLink="/policy/shipping" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Shipping &amp; COD</a>
+        <a routerLink="/policy/returns" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">7-Day Exchange</a>
+        <a routerLink="/suit-length-guide" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Suit Length Guide</a>
+        <a routerLink="/fabric-care" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Fabric Care</a>
+        <a routerLink="/faq" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">FAQ</a>
+        <a routerLink="/wholesale" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">Wholesale</a>
+      </nav>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm uppercase text-taupe-gold">Contact</span>
+        <a href="tel:+923004128910" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary tabular-nums">+92 300 4128910</a>
+        <a [href]="wa" target="_blank" rel="noopener" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary tabular-nums">WhatsApp: +92 300 4128910</a>
+        <a href="mailto:care@hhfabrics.pk" class="font-body text-body-sm text-light-on-primary/90 hover:text-light-on-primary">care@hhfabrics.pk</a>
+        <span class="font-body text-body-sm text-light-on-primary/90">Azam Cloth Market, Lahore</span>
+        <span class="font-body text-body-sm text-light-on-primary/90">Mon&ndash;Sat, 10:00 AM &ndash; 8:00 PM</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md border-t border-light-on-primary/20 pt-gutter-lg">
+      <div class="flex flex-wrap gap-gutter-xs">
+        <span class="px-2.5 py-1 rounded-sm border border-light-on-primary/30 font-label text-label-sm text-light-on-primary/90">Cash on Delivery</span>
+        <span class="px-2.5 py-1 rounded-sm border border-light-on-primary/30 font-label text-label-sm text-light-on-primary/90">Bank Transfer (IBFT)</span>
+        <span class="px-2.5 py-1 rounded-sm border border-light-on-primary/30 font-label text-label-sm text-light-on-primary/90">Easypaisa</span>
+        <span class="px-2.5 py-1 rounded-sm border border-light-on-primary/30 font-label text-label-sm text-light-on-primary/90">JazzCash</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-light-on-primary/90">
+        <span>&copy; {{ year }} HH Fabrics</span>
+        <a routerLink="/policy/privacy" class="hover:text-light-on-primary">Privacy Policy</a>
+        <a routerLink="/policy/terms" class="hover:text-light-on-primary">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </div>
+</footer>
+

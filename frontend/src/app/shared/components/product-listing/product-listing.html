@@ -1,4 +1,4 @@
-﻿<div class="flex flex-col gap-gutter-lg">
+<div class="flex flex-col gap-gutter-lg">
   <div class="flex flex-col gap-gutter-md">
     @if (showCategories() && categoryChips().length > 0) {
       <div class="flex gap-gutter-xs overflow-x-auto pb-1 md:flex-wrap" role="group" aria-label="Fabric type">
@@ -30,13 +30,7 @@
         <button type="button" (click)="inStock.set(!inStock())" [attr.aria-pressed]="inStock()" [class]="chip(inStock())">In stock only</button>
         <span class="font-body text-body-sm text-light-on-surface-variant">{{ shown().length }} {{ shown().length === 1 ? 'fabric' : 'fabrics' }}</span>
       </div>
-      <select aria-label="Sort fabrics" (change)="setSort($event)"
-        class="min-h-[44px] px-4 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface">
-        <option value="featured" [selected]="sort() === 'featured'">Featured</option>
-        <option value="price-asc" [selected]="sort() === 'price-asc'">Price: Low to High</option>
-        <option value="price-desc" [selected]="sort() === 'price-desc'">Price: High to Low</option>
-        <option value="name" [selected]="sort() === 'name'">Name: A to Z</option>
-      </select>
+      <app-select label="Sort by" [options]="sortOptions" [value]="sort()" (valueChange)="sort.set($event)" />
     </div>
   </div>
 

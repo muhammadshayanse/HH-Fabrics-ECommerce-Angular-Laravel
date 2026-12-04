@@ -1,23 +1,39 @@
-﻿<!-- Hero -->
-<section class="bg-light-primary text-light-on-primary">
-  <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-16 md:py-24 grid md:grid-cols-[1.2fr_1fr] gap-gutter-xl items-center">
-    <div class="flex flex-col gap-gutter-lg">
-      <span class="font-label text-label-sm uppercase text-taupe-gold">Premium unstitched fabric for men</span>
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary">Fabric you can trust, delivered across Pakistan.</h1>
-      <p class="font-body text-body-lg text-light-on-primary-container max-w-xl">Choose your color, pick a 4.5 m suit or a 9 m double suit, and pay the way you prefer.</p>
-      <div class="flex flex-col sm:flex-row gap-gutter-md pt-gutter-sm">
-        <a routerLink="/shop/wash-and-wear" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-sm bg-taupe-gold text-on-accent font-label text-label-lg hover:opacity-90 transition-opacity duration-150">Shop Wash &amp; Wear</a>
-        <a routerLink="/swatch-request" class="inline-flex items-center justify-center min-h-[48px] px-gutter-xl rounded-sm border border-taupe-gold text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-150">Request a swatch</a>
+<!-- Hero -->
+<section class="hero-weave relative w-full min-h-[520px] lg:min-h-[540px] flex items-center overflow-hidden bg-light-primary">
+  @if (heroBanner(); as hb) {
+    <img [src]="hb.image" [alt]="hb.imageAlt || ''" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-espresso-brown/35"></div>
+  }
+  <div class="absolute inset-0 bg-linear-to-t from-espresso-brown/60 via-transparent to-transparent lg:bg-linear-to-r lg:from-espresso-brown/70 lg:via-espresso-brown/20 lg:to-transparent"></div>
+
+  <!-- Fabric fan (desktop) -->
+  @if (!heroBanner()) {
+  <div class="hidden lg:block absolute right-[6%] -bottom-10 w-[520px] h-[520px]" aria-hidden="true">
+    @for (c of colors.slice(0, 8); track c.slug; let i = $index) {
+      <span class="absolute bottom-0 left-1/2 -ml-[52px] w-[104px] h-[400px] rounded-sm border border-linen-off-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.35)] origin-bottom"
+        [style.background-color]="c.hex" [style.transform]="'rotate(' + (i * 9 - 31.5) + 'deg)'"></span>
+    }
+  </div>
+  }
+
+  <div class="relative z-10 w-full max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-section">
+    <div class="flex flex-col gap-gutter-md lg:gap-gutter-lg lg:max-w-xl">
+      <span class="font-label text-label-sm uppercase text-taupe-gold tracking-widest bg-espresso-brown/90 px-2.5 py-1 rounded-sm w-fit">Unstitched Men&#39;s Cloth &middot; 4.5 m Cuts</span>
+      <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-linen-off-white text-balance">{{ heroBanner()?.title || 'Every shade. Woven to last.' }}</h1>
+      <p class="font-body text-body-md lg:text-body-lg text-linen-off-white text-pretty max-w-prose">{{ heroBanner()?.subtitle || 'Textured Bristol-style suiting in 9 rich shades. Hand-inspected, delivered nationwide with cash on delivery.' }}</p>
+      <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-gutter-sm lg:gap-gutter-md pt-gutter-xs">
+        <a [routerLink]="heroBanner()?.link || '/shop'" class="inline-flex items-center justify-center min-h-[44px] px-6 lg:px-8 py-3 rounded-sm bg-linen-off-white text-espresso-brown border border-linen-off-white font-label text-label-lg hover:bg-warm-linen transition-colors duration-150">{{ heroBanner()?.cta || 'Shop Fabrics' }}</a>
+        <a href="#shop-by-color" class="inline-flex items-center justify-center min-h-[44px] px-6 lg:px-8 py-3 rounded-sm bg-espresso-brown/45 border border-linen-off-white/80 text-linen-off-white font-label text-label-lg hover:bg-espresso-brown/75 transition-colors duration-150">Explore Colors</a>
       </div>
-    </div>
-    <div class="hidden md:grid grid-cols-4 gap-gutter-sm" aria-hidden="true">
-      @for (c of colors.slice(0, 8); track c.slug) {
-        <span class="aspect-[3/4] rounded border border-taupe-gold/30" [style.background-color]="c.hex"></span>
-      }
+      <!-- Swatch chips (mobile) -->
+      <div class="flex gap-1.5 pt-gutter-xs lg:hidden" aria-hidden="true">
+        @for (c of colors.slice(0, 8); track c.slug) {
+          <span class="w-7 h-10 rounded-sm border border-linen-off-white/20" [style.background-color]="c.hex"></span>
+        }
+      </div>
     </div>
   </div>
 </section>
-
 <!-- Trust strip -->
 <section class="border-b border-light-outline-variant bg-light-surface-container-lowest">
   <div class="max-w-[1440px] mx-auto px-page-margin lg:px-gutter-xl py-gutter-xl grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
@@ -111,15 +127,34 @@
 </section>
 
 <!-- WhatsApp banner -->
-<section class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-section">
-  <div class="rounded bg-light-primary text-light-on-primary p-gutter-xl md:p-section flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
-    <div class="flex flex-col gap-gutter-xs">
-      <h2 class="font-headline text-headline-md md:text-headline-md-desktop text-light-on-primary">Not sure which fabric to pick?</h2>
-      <p class="font-body text-body-md text-light-on-primary-container">Message us on WhatsApp and we will help you choose.</p>
+<section id="whatsapp-banner" class="max-w-[1440px] mx-auto w-full px-gutter-lg lg:px-gutter-xl py-section">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-stretch">
+    <div class="bg-light-surface-container border border-light-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-[28px] text-light-primary">chat</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface">Prefer to order on WhatsApp?</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Message us for daylight fabric videos, suit length advice, or quick Cash on Delivery orders.</p>
+      </div>
+      <div>
+        <a href="https://wa.me/923072920092" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble</span>
+          <span>Order on WhatsApp</span>
+        </a>
+      </div>
     </div>
-    <a [href]="wa" target="_blank" rel="noopener"
-      class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl rounded-sm bg-[#25D366] text-white font-label text-label-lg shrink-0">
-      <span class="material-symbols-outlined">chat</span><span>Chat on WhatsApp</span>
-    </a>
+
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm uppercase text-light-secondary">New arrivals, new shades</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface">Be the first to see new fabrics.</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Get new arrivals and fresh shades on WhatsApp or email. No spam.</p>
+      </div>
+      <form class="flex flex-col sm:flex-row gap-gutter-sm" (submit)="$event.preventDefault()">
+        <input type="text" placeholder="Email or WhatsApp number" aria-label="Email or WhatsApp number" class="flex-1 min-w-0 min-h-[44px] px-gutter-md rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+        <button type="submit" class="min-h-[44px] px-6 rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container whitespace-nowrap w-full sm:w-auto">Join</button>
+      </form>
+    </div>
   </div>
 </section>
+
+

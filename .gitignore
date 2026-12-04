@@ -1,2 +1,33 @@
-docs/CONTEXT.txt
-docs/build-log.txt
+# dependencies & build
+node_modules/
+dist/
+.angular/
+.nx/
+coverage/
+backend/vendor/
+
+# secrets (kabhi commit nahi)
+.env
+.env.*
+!.env.example
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local backups / temporary files (scripts se bane)
+_backup*/
+*.bak
+*.bak[0-9]
+*.broken
+*.zip
+database/backups/
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore

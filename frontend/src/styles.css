@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 /* HH fabrics design tokens (names match the Stitch export, so Stitch classes port 1:1) */
 @theme {
@@ -83,4 +83,184 @@ body {
 @layer base { h1, h2, h3 { font-family: var(--font-headline); color: var(--color-light-on-surface); } }
 .material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400; user-select: none; }
 :focus-visible { outline: 2px solid var(--color-taupe-gold); outline-offset: 2px; }
+
+
+
+/* Home hero: fabric weave texture (no photo needed) */
+.hero-weave {
+  background-image:
+    radial-gradient(ellipse at 75% 40%, rgba(181, 159, 131, 0.18), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(245, 241, 234, 0.035) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgba(245, 241, 234, 0.03) 0 1px, transparent 1px 5px);
+}
+/* responsive safety: koi element bahar nikle to side-scroll na ho */
+html, body { overflow-x: clip; }
+
+/* ios-input-zoom: phone par input focus par zoom na ho */
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* input-double-box-fix v2: sirf bordered wrapper jis mein EK hi input ho (icon wale fields) */
+:where(div, label)[class*="border"]:has(> input:not([type=checkbox]):not([type=radio]):not([type=file])):not(:has(> input ~ input)) > input:focus,
+:where(div, label)[class*="border"]:has(> input:not([type=checkbox]):not([type=radio]):not([type=file])):not(:has(> input ~ input)) > input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+/* wrapper khud focus par highlight ho */
+:where(div, label)[class*="border"]:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):focus):not(:has(> input ~ input)) {
+  border-color: var(--color-light-primary, #3b2f2a);
+  box-shadow: 0 0 0 1px var(--color-light-primary, #3b2f2a);
+}/* hh-single-focus: har form field par sirf ek focus box (outline + border dono nahi) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus-visible,
+select:focus, select:focus-visible,
+textarea:focus, textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-light-primary, #3b2f2a);
+  box-shadow: 0 0 0 1px var(--color-light-primary, #3b2f2a);
+}/* Chrome autofill ka neela background hatao */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: #2a211d;
+  caret-color: #2a211d;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* ===== hh-theme-scroll: sticky header, scrollbar, smooth effects ===== */
+app-header {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+@supports (animation-timeline: scroll()) {
+  app-header {
+    animation: hh-header-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+  @keyframes hh-header-shadow {
+    from { box-shadow: 0 0 0 0 rgba(59, 47, 42, 0); }
+    to   { box-shadow: 0 8px 24px -10px rgba(59, 47, 42, 0.28); }
+  }
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  router-outlet + * { animation: hh-page-in 320ms ease-out both; }
+  @keyframes hh-page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+}
+
+/* Scrollbar: Chrome / Edge / Safari */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f1ece4; }
+::-webkit-scrollbar-thumb {
+  background: #a39a82;
+  border-radius: 999px;
+  border: 2px solid #f1ece4;
+  transition: background-color 200ms ease;
+}
+::-webkit-scrollbar-thumb:hover { background: #3b2f2a; }
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: #a39a82 #f1ece4; }
+}
+
+/* ===== admin fixes ===== */
+/* search field: koi box/outline nahi (global focus rule ko override) */
+input.admin-search-input,
+input.admin-search-input:focus,
+input.admin-search-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* dark sidebar ka patla, smooth scrollbar */
+.admin-sidebar-scroll {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(181, 159, 131, 0.4) transparent !important;
+}
+.admin-sidebar-scroll:hover {
+  scrollbar-color: rgba(181, 159, 131, 0.8) transparent !important;
+}
+
+/* ===== admin print (invoice) ===== */
+@media print {
+  app-admin-layout aside, app-admin-layout header, .no-print { display: none !important; }
+  app-admin-layout main { padding: 0 !important; }
+}
+
+/* ===== admin print (invoice) ===== */
+@media print {
+  app-admin-layout aside, app-admin-layout header, .no-print { display: none !important; }
+  app-admin-layout main { padding: 0 !important; }
+}
+
+/* ===== Admin buttons (shared) ===== */
+@layer components {
+  .abtn {
+    @apply inline-flex items-center justify-center gap-1 h-9 px-gutter-md rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer no-underline transition-colors duration-150;
+  }
+  .abtn { vertical-align: middle; @apply shadow-sm; }
+  .abtn:hover { @apply border-light-primary bg-light-surface-container-low; }
+  .abtn:disabled { @apply opacity-50 cursor-not-allowed; }
+  .abtn .material-symbols-outlined { font-size: 18px; }
+
+  .abtn-primary { @apply bg-light-primary text-light-on-primary border-light-primary; }
+  .abtn-primary:hover { @apply bg-light-primary-container border-light-primary-container; }
+
+  .abtn-success { @apply bg-success/10 text-success border-success/40; }
+  .abtn-success:hover { @apply bg-success/20 border-success; }
+
+  .abtn-danger { @apply bg-error/5 text-error border-error/30; }
+  .abtn-danger:hover { @apply bg-error/10 border-error; }
+}
+/* ===== hh-marquee: announcement bar (left -> right, slow, continuous) ===== */
+.hh-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+.hh-mq-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: hh-marquee-ltr 45s linear infinite;
+}
+.hh-mq-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.hh-mq-item {
+  white-space: nowrap;
+  padding: 0 1.5rem;
+}
+.hh-mq-sep {
+  width: 1px;
+  height: 0.875rem;
+  background: var(--color-light-outline-variant, #cfc6bb);
+  flex-shrink: 0;
+}
+.hh-marquee:hover .hh-mq-track { animation-play-state: paused; }
+
+/* left -> right: -50% se 0 ki taraf. Right -> left chahiye to from/to ulta kar dein */
+@keyframes hh-marquee-ltr {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
 

@@ -1,0 +1,52 @@
+<div class="max-w-[480px] mx-auto w-full px-page-margin pt-gutter-xl pb-section">
+  <div class="relative bg-light-surface-container-lowest border border-light-outline-variant rounded px-gutter-xl pb-gutter-xl pt-14 mt-10 flex flex-col gap-gutter-lg">
+    <div class="absolute -top-9 left-1/2 -translate-x-1/2 w-24 h-[68px] rounded-sm bg-light-surface border-2 border-taupe-gold/60 shadow-sm overflow-hidden">
+      <img src="/logo-mark.webp" width="96" height="68" alt="HH Fabrics" class="block w-full h-full object-cover">
+    </div>
+    <div class="text-center flex flex-col gap-1">
+      <h1 class="font-headline text-headline-md">{{ mode() === 'create' ? 'Create Account' : 'Welcome back' }}</h1>
+      <p class="font-body text-body-sm text-light-on-surface-variant">{{ mode() === 'create' ? 'Join HH Fabrics and enjoy a better experience.' : 'Sign in to see your orders and saved details.' }}</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1 p-1 rounded-sm bg-light-surface-container-low" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="mode() === 'signin'" (click)="setMode('signin')"
+        class="min-h-[44px] rounded-sm font-label text-label-lg" [class]="mode() === 'signin' ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface'">Sign In</button>
+      <button type="button" role="tab" [attr.aria-selected]="mode() === 'create'" (click)="setMode('create')"
+        class="min-h-[44px] rounded-sm font-label text-label-lg" [class]="mode() === 'create' ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface'">Create Account</button>
+    </div>
+
+    @if (error()) {
+      <div role="alert" class="rounded-sm border border-error/40 bg-error/10 text-error font-body text-body-sm p-gutter-md">{{ error() }}</div>
+    }
+
+    @if (mode() === 'signin') {
+      <form (submit)="signin($event, f)" #f class="flex flex-col gap-gutter-md">
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">person</span>
+          <input name="identifier" required placeholder="Phone or Email" aria-label="Phone or Email" [class]="field"></div>
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">lock</span>
+          <input name="password" [type]="showPw() ? 'text' : 'password'" required placeholder="Password" aria-label="Password" [class]="field">
+          <button type="button" (click)="showPw.set(!showPw())" aria-label="Show or hide password" class="text-light-on-surface-variant inline-flex items-center justify-center self-center"><span class="material-symbols-outlined block leading-none">{{ showPw() ? 'visibility_off' : 'visibility' }}</span></button></div>
+        <div class="flex justify-end"><a routerLink="/forgot-password" class="font-label text-label-md text-light-secondary underline underline-offset-4">Forgot password?</a></div>
+        <button type="submit" class="min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Sign In</button>
+      </form>
+    } @else {
+      <form (submit)="create($event, f)" #f class="flex flex-col gap-gutter-md">
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">person</span>
+          <input name="name" required placeholder="Full Name *" aria-label="Full Name" [class]="field"></div>
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">mail</span>
+          <input name="email" type="email" required placeholder="Email Address *" aria-label="Email Address" [class]="field"></div>
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">call</span>
+          <input name="phone" type="tel" required placeholder="Phone Number * (03XX XXXXXXX)" aria-label="Phone Number" [class]="field"></div>
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">lock</span>
+          <input name="password" [type]="showPw() ? 'text' : 'password'" required minlength="6" placeholder="Password *" aria-label="Password" [class]="field">
+          <button type="button" (click)="showPw.set(!showPw())" aria-label="Show or hide password" class="text-light-on-surface-variant inline-flex items-center justify-center self-center"><span class="material-symbols-outlined block leading-none">{{ showPw() ? 'visibility_off' : 'visibility' }}</span></button></div>
+        <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">lock</span>
+          <input name="confirm" [type]="showPw() ? 'text' : 'password'" required minlength="6" placeholder="Confirm Password *" aria-label="Confirm Password" [class]="field"></div>
+        <button type="submit" class="min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Create Account</button>
+      </form>
+    }
+  </div>
+</div>
+
+
+

@@ -1,13 +1,25 @@
-﻿<div class="flex flex-wrap items-center gap-1.5 py-1" role="radiogroup" aria-label="Fabric color">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-2 py-1.5" role="radiogroup" aria-label="Fabric color">
   @for (c of visible(); track c.name; let i = $index) {
-    <button type="button" role="radio" [attr.aria-checked]="i === selected()" [attr.aria-label]="c.name" [title]="c.name"
-      (click)="selected.set(i)"
-      class="rounded-full transition-colors duration-150"
-      [class]="(size() === 'lg' ? 'w-9 h-9 p-1 ' : 'w-5 h-5 p-0.5 ') + (i === selected() ? 'border-2 border-light-primary' : 'border border-light-outline-variant')">
-      <span class="block w-full h-full rounded-full border border-black/10" [style.background-color]="c.hex"></span>
-    </button>
+    <span class="relative group/sw inline-flex">
+      <button type="button" role="radio" [attr.aria-checked]="i === selected()"
+        [attr.aria-label]="c.name + (c.soldOut ? ' (out of stock)' : '')"
+        (click)="selected.set(i)"
+        class="relative rounded-full transition-all duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+        [class]="(size() === 'lg' ? 'w-9 h-9 p-1 ' : 'w-6 h-6 p-[3px] ') + (i === selected() ? 'ring-2 ring-taupe-gold ring-offset-2 ring-offset-white' : 'ring-1 ring-light-outline-variant')">
+        <span class="block w-full h-full rounded-full border border-black/15 shadow-inner" [class.opacity-50]="c.soldOut" [style.background-color]="c.hex"></span>
+        @if (c.soldOut) {
+          <span class="absolute inset-0 rounded-full" aria-hidden="true"
+            style="background: linear-gradient(to top right, transparent 46%, rgba(255,255,255,.95) 46%, rgba(255,255,255,.95) 54%, transparent 54%)"></span>
+        }
+      </button>
+      <span class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-sm bg-light-primary px-2 py-1 font-label text-label-sm text-light-on-primary opacity-0 transition-opacity duration-150 group-hover/sw:opacity-100 group-focus-within/sw:opacity-100">{{ c.name }}{{ c.soldOut ? ' · sold out' : '' }}</span>
+    </span>
   }
   @if (extra() > 0) {
-    <span class="font-label text-label-sm text-light-on-surface-variant pl-1">+{{ extra() }}</span>
+    <button type="button" (click)="expanded.set(true)" [attr.aria-label]="'Show ' + extra() + ' more colors'"
+      class="inline-flex items-center h-6 px-2 rounded-full border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary transition-colors">+{{ extra() }} more</button>
+  } @else if (expanded() && max() > 0 && colors().length > max()) {
+    <button type="button" (click)="expanded.set(false)"
+      class="inline-flex items-center h-6 px-2 font-label text-label-sm text-light-secondary underline underline-offset-4">Less</button>
   }
 </div>
