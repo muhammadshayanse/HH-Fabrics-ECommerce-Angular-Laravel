@@ -33,3 +33,5 @@ backend/storage/app/public/*
 !backend/storage/app/public/.gitignore
 
 _old_backups/
+
+docs/_*_dump.txt
