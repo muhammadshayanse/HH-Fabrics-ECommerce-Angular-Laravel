@@ -1,19 +1,19 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AdminData } from '../../../core/services/admin-data';
+import { AdminOrdersApi } from '../../../core/services/admin-orders';
 import { AdminPageHeader } from '../shared/page-header';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { METHOD_LABEL, ORDER_FLOW, PAY_LABEL, fdatetime, payClass, rs, statusClass } from '../shared/admin-format';
-
-type Pending = 'cancel' | 'verify' | 'reject' | null;
 
 @Component({
   selector: 'app-admin-order-detail',
   imports: [RouterLink, AdminPageHeader, ConfirmDialog],
   template: `
 @if (!order()) {
-  <app-admin-page-header title="Order not found" eyebrow="Orders" />
+  <app-admin-page-header [title]="api.loading() ? 'Loading...' : 'Order not found'" eyebrow="Orders" />
+  @if (api.error()) { <p class="font-body text-body-sm text-error mb-gutter-md">{{ api.error() }}</p> }
   <a routerLink="/admin/orders" class="font-label text-label-md underline">Back to orders</a>
 } @else {
   @let o = order()!;
@@ -24,7 +24,7 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
   </app-admin-page-header>
 
   @if (notice()) {
-    <div class="no-print mb-gutter-lg p-gutter-md rounded-sm bg-taupe-gold/25 font-body text-body-sm flex items-center justify-between gap-gutter-md">
+    <div class="no-print mb-gutter-lg p-gutter-md rounded-sm font-body text-body-sm flex items-center justify-between gap-gutter-md" [class]="isError() ? 'bg-error/10 text-error' : 'bg-taupe-gold/25'">
       <span>{{ notice() }}</span>
       <button type="button" aria-label="Dismiss" (click)="notice.set('')"><span class="material-symbols-outlined text-[18px]">close</span></button>
     </div>
@@ -53,6 +53,9 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
         </div>
         <div class="p-gutter-lg border-t border-light-outline-variant flex flex-col gap-1 items-end font-body text-body-md">
           <div class="flex gap-gutter-xl"><span class="text-light-on-surface-variant">Subtotal</span><span class="tabular-nums w-28 text-right">{{ rs(o.subtotal) }}</span></div>
+          @if (o.discount) {
+            <div class="flex gap-gutter-xl"><span class="text-light-on-surface-variant">Discount{{ o.couponCode ? ' (' + o.couponCode + ')' : '' }}</span><span class="tabular-nums w-28 text-right">- {{ rs(o.discount) }}</span></div>
+          }
           <div class="flex gap-gutter-xl"><span class="text-light-on-surface-variant">Delivery ({{ o.delivery }})</span><span class="tabular-nums w-28 text-right">{{ o.deliveryFee ? rs(o.deliveryFee) : 'Free' }}</span></div>
           <div class="flex gap-gutter-xl font-label text-label-lg"><span>Total</span><span class="tabular-nums w-28 text-right">{{ rs(o.total) }}</span></div>
         </div>
@@ -61,7 +64,8 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg">
         <h2 class="font-headline text-title-lg mb-gutter-lg">Progress</h2>
         @if (o.status === 'cancelled') {
-          <p class="font-body text-body-md text-error">This order was cancelled.</p>
+          <p class="font-body text-body-md text-error">This order was cancelled.{{ o.cancelReason ? ' Reason: ' + o.cancelReason : '' }}</p>
+          @if (o.refundDue) { <p class="font-body text-body-sm mt-gutter-sm">A refund is due to the customer (payment was already verified).</p> }
         } @else {
           <ol class="grid grid-cols-5 gap-1 text-center">
             @for (s of flow; track s; let i = $index) {
@@ -76,10 +80,10 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
         }
         <div class="no-print flex flex-wrap gap-gutter-sm mt-gutter-lg">
           @if (next(); as n) {
-            <button type="button" (click)="advance()" class="px-gutter-lg h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Mark as {{ n }}</button>
+            <button type="button" [disabled]="busy()" (click)="advance()" class="px-gutter-lg h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-50">Mark as {{ n }}</button>
           }
           @if (canCancel()) {
-            <button type="button" (click)="ask('cancel')" class="px-gutter-lg h-11 rounded-sm border border-error text-error font-label text-label-md">Cancel order</button>
+            <button type="button" [disabled]="busy()" (click)="dlgOpen.set(true)" class="px-gutter-lg h-11 rounded-sm border border-error text-error font-label text-label-md disabled:opacity-50">Cancel order</button>
           }
         </div>
       </section>
@@ -94,8 +98,9 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg">
         <h2 class="font-headline text-title-lg mb-gutter-sm">Customer</h2>
         <p class="font-label text-label-md">{{ o.customer }}</p>
-        <p class="font-body text-body-sm text-light-on-surface-variant">{{ o.phone }}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">{{ o.phone }}{{ o.email ? ' · ' + o.email : '' }}</p>
         <p class="font-body text-body-sm mt-gutter-sm">{{ o.address }}, {{ o.city }}</p>
+        @if (o.notes) { <p class="font-body text-body-sm mt-gutter-sm text-light-on-surface-variant">Note: {{ o.notes }}</p> }
       </section>
 
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg">
@@ -103,11 +108,7 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
         <p class="font-body text-body-sm mb-gutter-sm">{{ method[o.method] }}</p>
         <span class="px-2 py-0.5 rounded-sm font-label text-label-sm uppercase" [class]="payClass(o.paymentStatus)">{{ payLabel[o.paymentStatus] }}</span>
         @if (o.method !== 'cod' && o.paymentStatus === 'awaiting') {
-          <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Check the transfer in your bank or wallet app before verifying. A screenshot alone is not proof.</p>
-          <div class="no-print flex gap-gutter-sm mt-gutter-md">
-            <button type="button" (click)="ask('verify')" class="px-gutter-md h-10 rounded-sm bg-success text-on-success font-label text-label-md">Verify</button>
-            <button type="button" (click)="ask('reject')" class="px-gutter-md h-10 rounded-sm border border-error text-error font-label text-label-md">Reject</button>
-          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Check the transfer in your bank or wallet app before verifying. A screenshot alone is not proof. Verify and reject buttons connect in the next step.</p>
         }
       </section>
 
@@ -121,69 +122,61 @@ type Pending = 'cancel' | 'verify' | 'reject' | null;
         <label class="font-label text-label-sm uppercase text-light-on-surface-variant">Tracking number</label>
         <input type="text" [value]="track()" (input)="track.set($any($event.target).value)" placeholder="e.g. TCS-77120934"
           class="w-full h-11 px-gutter-md mb-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md">
-        <button type="button" (click)="saveTracking()" class="w-full h-11 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Save tracking</button>
+        <button type="button" [disabled]="busy()" (click)="saveTracking()" class="w-full h-11 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors disabled:opacity-50">Save tracking</button>
       </section>
     </div>
   </div>
 
-  <app-confirm-dialog [(open)]="dlgOpen" [title]="dlgTitle()" [message]="dlgMessage()" [confirmLabel]="dlgLabel()" [danger]="pending() !== 'verify'" (confirmed)="run()" />
+  <app-confirm-dialog [(open)]="dlgOpen" title="Cancel this order?" message="The order will be cancelled and reserved stock released. This cannot be undone." confirmLabel="Cancel order" [danger]="true" (confirmed)="cancel()" />
 }`,
 })
 export class AdminOrderDetail {
-  data = inject(AdminData);
+  api = inject(AdminOrdersApi);
+  private browser = isPlatformBrowser(inject(PLATFORM_ID));
   private pm = toSignal(inject(ActivatedRoute).paramMap);
   rs = rs; fdatetime = fdatetime; statusClass = statusClass; payClass = payClass;
   method = METHOD_LABEL; payLabel = PAY_LABEL; flow = ORDER_FLOW;
   couriers = ['TCS', 'Leopards', 'M&P', 'Trax', 'Other'];
 
   id = computed(() => this.pm()?.get('id') ?? '');
-  order = computed(() => this.data.order(this.id()));
+  order = computed(() => { const o = this.api.current(); return o && o.id === this.id() ? o : null; });
   idx = computed(() => { const o = this.order(); return o ? ORDER_FLOW.indexOf(o.status) : -1; });
   next = computed(() => { const i = this.idx(); return i >= 0 && i < ORDER_FLOW.length - 1 ? ORDER_FLOW[i + 1] : null; });
   canCancel = computed(() => ['placed', 'confirmed', 'packed'].includes(this.order()?.status ?? ''));
 
-  courier = signal(''); track = signal(''); notice = signal('');
-  dlgOpen = signal(false); pending = signal<Pending>(null);
-
-  dlgTitle = computed(() => ({ cancel: 'Cancel this order?', verify: 'Verify payment?', reject: 'Reject payment?' }[this.pending() ?? 'cancel']));
-  dlgLabel = computed(() => ({ cancel: 'Cancel order', verify: 'Verify', reject: 'Reject' }[this.pending() ?? 'cancel']));
-  dlgMessage = computed(() => ({
-    cancel: 'The order will be cancelled and reserved stock released. This cannot be undone.',
-    verify: 'Confirm that the money has reached your account. The payment will be marked as verified.',
-    reject: 'The payment will be marked as failed. The customer will need to pay again.',
-  }[this.pending() ?? 'cancel']));
+  courier = signal(''); track = signal(''); notice = signal(''); isError = signal(false); busy = signal(false);
+  dlgOpen = signal(false);
 
   constructor() {
+    effect(() => { const id = this.id(); if (this.browser && id) untracked(() => this.api.loadDetail(id)); });
     effect(() => { const o = this.order(); this.courier.set(o?.courier ?? ''); this.track.set(o?.tracking ?? ''); });
   }
 
   print() { window.print(); }
-  ask(k: Pending) { this.pending.set(k); this.dlgOpen.set(true); }
+  private say(err: string | null, ok: string) { this.isError.set(!!err); this.notice.set(err ?? ok); }
 
-  run() {
-    const o = this.order(); if (!o) return;
-    switch (this.pending()) {
-      case 'cancel': this.data.setStatus(o.id, 'cancelled'); this.notice.set('Order cancelled. Stock released.'); break;
-      case 'verify': this.data.setPayment(o.id, 'verified'); this.notice.set('Payment verified.'); break;
-      case 'reject': this.data.setPayment(o.id, 'failed'); this.notice.set('Payment marked as failed.'); break;
-    }
+  async advance() {
+    const o = this.order(), n = this.next(); if (!o || !n || this.busy()) return;
+    this.busy.set(true);
+    const err = await this.api.setStatus(o.id, n);
+    this.busy.set(false);
+    this.say(err, 'Status updated to ' + n + '.');
   }
 
-  advance() {
-    const o = this.order(), n = this.next(); if (!o || !n) return;
-    if (n === 'shipped' && !o.tracking) { this.notice.set('Save the courier and tracking number before marking as shipped.'); return; }
-    if (n !== 'confirmed' && o.method !== 'cod' && o.paymentStatus !== 'verified') {
-      this.notice.set('Verify the payment before moving this order forward.'); return;
-    }
-    this.data.setStatus(o.id, n);
-    if (n === 'delivered' && o.method === 'cod') this.data.setPayment(o.id, 'verified');
-    this.notice.set('Status updated to ' + n + '.');
+  async cancel() {
+    const o = this.order(); if (!o || this.busy()) return;
+    this.busy.set(true);
+    const err = await this.api.cancel(o.id, 'Cancelled by staff');
+    this.busy.set(false);
+    this.say(err, 'Order cancelled. Stock released.');
   }
 
-  saveTracking() {
-    const o = this.order(); if (!o) return;
-    if (!this.courier() || !this.track().trim()) { this.notice.set('Choose a courier and enter the tracking number.'); return; }
-    this.data.setTracking(o.id, this.courier(), this.track().trim());
-    this.notice.set('Tracking saved.');
+  async saveTracking() {
+    const o = this.order(); if (!o || this.busy()) return;
+    if (!this.courier() || !this.track().trim()) { this.say('Choose a courier and enter the tracking number.', ''); return; }
+    this.busy.set(true);
+    const err = await this.api.saveShipment(o.id, this.courier(), this.track().trim());
+    this.busy.set(false);
+    this.say(err, 'Tracking saved.');
   }
 }
