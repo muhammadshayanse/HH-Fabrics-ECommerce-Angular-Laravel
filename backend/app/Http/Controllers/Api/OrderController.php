@@ -27,6 +27,7 @@ class OrderController extends Controller
             'notes' => 'nullable|string|max:1000',
             'payment' => 'required|in:cod,ibft,easypaisa,jazzcash',
             'delivery' => 'required|in:standard,express',
+            'couponCode' => 'nullable|string|max:40',
             'lines' => 'required|array|min:1|max:30',
             'lines.*.variantId' => 'required|integer|exists:product_variants,id',
             'lines.*.length' => 'required|in:suit,double',

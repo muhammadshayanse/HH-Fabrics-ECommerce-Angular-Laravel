@@ -65,6 +65,18 @@ Route::prefix('v1')->group(function () {
         Route::get('reviews/mine', [\App\Http\Controllers\Api\ReviewController::class, 'mine']);
     });
 
+    // Coupons + payment proof (guest: order number + phone)
+    Route::post('coupons/validate', [\App\Http\Controllers\Api\CouponController::class, 'check'])->middleware('throttle:20,1');
+    Route::post('orders/{no}/payment-proof', [\App\Http\Controllers\Api\PaymentProofController::class, 'store'])->middleware('throttle:10,1');
+
+    // Staff: payment verification (token "admin" + permission payments.verify)
+    Route::prefix('admin')->middleware(['auth:sanctum', \App\Http\Middleware\EnsureAdminToken::class])->group(function () {
+        Route::get('payments', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'index']);
+        Route::get('payments/{payment}/proofs/{proof}', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'proof']);
+        Route::post('payments/{payment}/verify', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'verify']);
+        Route::post('payments/{payment}/reject', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'reject']);
+    });
+
     // Public forms (rate limited)
     Route::middleware('throttle:5,1')->group(function () {
         Route::post('contact', [FormController::class, 'contact']);
