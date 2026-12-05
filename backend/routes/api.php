@@ -75,6 +75,14 @@ Route::prefix('v1')->group(function () {
         Route::get('payments/{payment}/proofs/{proof}', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'proof']);
         Route::post('payments/{payment}/verify', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'verify']);
         Route::post('payments/{payment}/reject', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'reject']);
+        Route::get('me', [\App\Http\Controllers\Api\Admin\SessionController::class, 'me']);
+        Route::post('logout', [\App\Http\Controllers\Api\Admin\SessionController::class, 'logout']);
+
+        Route::get('roles', [\App\Http\Controllers\Api\Admin\RoleController::class, 'index']);
+        Route::get('staff', [\App\Http\Controllers\Api\Admin\StaffController::class, 'index']);
+        Route::post('staff', [\App\Http\Controllers\Api\Admin\StaffController::class, 'store']);
+        Route::put('staff/{id}', [\App\Http\Controllers\Api\Admin\StaffController::class, 'update']);
+        Route::post('staff/{id}/active', [\App\Http\Controllers\Api\Admin\StaffController::class, 'setActive']);
     });
 
     // Public forms (rate limited)
