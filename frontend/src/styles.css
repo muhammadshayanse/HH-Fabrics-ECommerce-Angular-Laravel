@@ -229,38 +229,25 @@ input.admin-search-input:focus-visible {
   .abtn-danger { @apply bg-error/5 text-error border-error/30; }
   .abtn-danger:hover { @apply bg-error/10 border-error; }
 }
-/* ===== hh-marquee: announcement bar (left -> right, slow, continuous) ===== */
+/* ===== hh-marquee: announcement bar (left -> right, slow, continuous) =====
+   HTML mein 4 identical copies hain (hh-marquee-track > div x4), isliye -25% = ek poora group. */
 .hh-marquee {
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
           mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
 }
-.hh-mq-track {
+.hh-marquee-track {
   display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: hh-marquee-ltr 45s linear infinite;
-}
-.hh-mq-group {
-  display: flex;
-  flex-shrink: 0;
   align-items: center;
-}
-.hh-mq-item {
+  width: max-content;
   white-space: nowrap;
-  padding: 0 1.5rem;
+  will-change: transform;
+  animation: hh-marquee-rtl 25s linear infinite;
 }
-.hh-mq-sep {
-  width: 1px;
-  height: 0.875rem;
-  background: var(--color-light-outline-variant, #cfc6bb);
-  flex-shrink: 0;
-}
-.hh-marquee:hover .hh-mq-track { animation-play-state: paused; }
+.hh-marquee:hover .hh-marquee-track { animation-play-state: paused; }
 
-/* left -> right: -50% se 0 ki taraf. Right -> left chahiye to from/to ulta kar dein */
-@keyframes hh-marquee-ltr {
+/* left -> right: -25% se 0 ki taraf. Right -> left chahiye to from/to ulta kar dein */
+@keyframes hh-marquee-rtl {
   from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  to   { transform: translateX(-25%); }
 }
-
-

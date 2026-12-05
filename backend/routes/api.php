@@ -91,6 +91,35 @@ Route::prefix('v1')->group(function () {
         Route::post('orders/{no}/cancel', [\App\Http\Controllers\Api\Admin\OrderController::class, 'cancel']);
         Route::put('orders/{no}/shipment', [\App\Http\Controllers\Api\Admin\OrderController::class, 'shipment']);
         Route::get('shipments', [\App\Http\Controllers\Api\Admin\ShipmentController::class, 'index']);
+        // ---- catalog admin (B9 slice 3) ----
+        Route::controller(\App\Http\Controllers\Api\Admin\CatalogController::class)->group(function () {
+            Route::get('catalog/meta', 'meta');
+            Route::post('categories', 'storeCategory');
+            Route::put('categories/{id}', 'updateCategory');
+            Route::delete('categories/{id}', 'destroyCategory');
+            Route::post('subcategories', 'storeSub');
+            Route::put('subcategories/{id}', 'updateSub');
+            Route::delete('subcategories/{id}', 'destroySub');
+            Route::post('colors', 'storeColor');
+            Route::put('colors/{id}', 'updateColor');
+            Route::delete('colors/{id}', 'destroyColor');
+        });
+        Route::controller(\App\Http\Controllers\Api\Admin\ProductController::class)->group(function () {
+            Route::get('products', 'index');
+            Route::post('products', 'store');
+            Route::get('products/{id}', 'show');
+            Route::put('products/{id}', 'update');
+            Route::post('products/{id}/status', 'status');
+            Route::delete('products/{id}', 'destroy');
+        });
+        Route::controller(\App\Http\Controllers\Api\Admin\VariantController::class)->group(function () {
+            Route::post('products/{id}/variants', 'store');
+            Route::put('variants/{id}', 'update');
+            Route::delete('variants/{id}', 'destroy');
+            Route::post('variants/{id}/images', 'upload');
+            Route::post('variants/{id}/images/order', 'reorder');
+            Route::delete('images/{id}', 'destroyImage');
+        });
     });
 
     // Public forms (rate limited)
