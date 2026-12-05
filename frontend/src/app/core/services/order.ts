@@ -1,4 +1,4 @@
-﻿import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, delay, of, switchMap, tap, throwError, timer } from 'rxjs';
@@ -17,6 +17,21 @@ export class OrderService {
   private browser = isPlatformBrowser(inject(PLATFORM_ID));
   orders = signal<Order[]>(this.read());
 
+  constructor() {
+    // Login hone par server se apne orders le aao (asli API mode mein)
+    effect(() => {
+      const u = this.auth.user();
+      if (API.mockOrders || !this.browser || !u) return;
+      this.http.get<Order[]>(`${API.base}/orders`).subscribe({
+        next: list => {
+          const have = new Set(list.map(o => o.orderNo));
+          this.save([...list, ...this.orders().filter(o => !have.has(o.orderNo))]);
+        },
+        error: () => { /* token nahi ya network band: local cache se kaam chalega */ },
+      });
+    });
+  }
+
   /** Login user ke orders (userId ya phone number match). */
   mine = computed(() => {
     const u = this.auth.user();
@@ -25,7 +40,7 @@ export class OrderService {
   });
 
   place(input: OrderInput): Observable<Order> {
-    if (!API.useMock) return this.http.post<Order>(`${API.base}/orders`, input);
+    if (!API.mockOrders) return this.http.post<Order>(`${API.base}/orders`, input).pipe(tap(o => this.save([o, ...this.orders()])));
     // "Order failed" page test: localStorage.setItem('hh_fail', '1')
     if (this.browser && localStorage.getItem('hh_fail') === '1') {
       return timer(600).pipe(switchMap(() => throwError(() => new Error('Simulated failure'))));

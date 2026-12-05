@@ -31,3 +31,5 @@ _backup*/
 database/backups/
 backend/storage/app/public/*
 !backend/storage/app/public/.gitignore
+
+_old_backups/

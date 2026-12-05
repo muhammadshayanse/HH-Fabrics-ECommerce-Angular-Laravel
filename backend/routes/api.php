@@ -1,0 +1,76 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BannerController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ColorController;
+use App\Http\Controllers\Api\FormController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\SearchController;
+use App\Http\Controllers\Api\SettingController;
+use App\Http\Controllers\Api\TrackingController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+Route::prefix('v1')->group(function () {
+    // Public catalog + content
+    Route::get('categories', [CategoryController::class, 'index']);
+    Route::get('colors', [ColorController::class, 'index']);
+    Route::get('products', [ProductController::class, 'index']);
+    Route::get('products/{slug}', [ProductController::class, 'show']);
+    Route::get('products/{slug}/reviews', [\App\Http\Controllers\Api\ReviewController::class, 'forProduct'])->middleware('throttle:60,1');
+    Route::get('search', SearchController::class);
+    Route::get('banners', [BannerController::class, 'index']);
+    Route::get('pages/{slug}', [PageController::class, 'show']);
+    Route::get('settings/public', [SettingController::class, 'publicSettings']);
+
+    // Orders (guest ya login) + tracking
+    Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('track-order', TrackingController::class)->middleware('throttle:10,1');
+
+    // Auth
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1');
+    Route::post('forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1');
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+        Route::put('profile', [AuthController::class, 'updateProfile']);
+        Route::put('password', [AuthController::class, 'changePassword']);
+
+        Route::get('addresses', [\App\Http\Controllers\Api\AddressController::class, 'index']);
+        Route::post('addresses', [\App\Http\Controllers\Api\AddressController::class, 'store']);
+        Route::put('addresses/{id}', [\App\Http\Controllers\Api\AddressController::class, 'update']);
+        Route::delete('addresses/{id}', [\App\Http\Controllers\Api\AddressController::class, 'destroy']);
+        Route::post('addresses/{id}/default', [\App\Http\Controllers\Api\AddressController::class, 'makeDefault']);
+
+        Route::get('wishlist', [\App\Http\Controllers\Api\WishlistController::class, 'index']);
+        Route::post('wishlist/sync', [\App\Http\Controllers\Api\WishlistController::class, 'sync']);
+        Route::put('wishlist/{slug}', [\App\Http\Controllers\Api\WishlistController::class, 'store']);
+        Route::delete('wishlist/{slug}', [\App\Http\Controllers\Api\WishlistController::class, 'destroy']);
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::get('orders/{no}', [OrderController::class, 'show']);
+        Route::post('orders/{no}/cancel', [OrderController::class, 'cancel']);
+        Route::post('orders/{no}/return', [\App\Http\Controllers\Api\ReturnController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('returns', [\App\Http\Controllers\Api\ReturnController::class, 'index']);
+        Route::post('reviews', [\App\Http\Controllers\Api\ReviewController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('reviews/mine', [\App\Http\Controllers\Api\ReviewController::class, 'mine']);
+    });
+
+    // Public forms (rate limited)
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('contact', [FormController::class, 'contact']);
+        Route::post('wholesale', [FormController::class, 'wholesale']);
+        Route::post('swatch-request', [FormController::class, 'swatch']);
+        Route::post('newsletter', [FormController::class, 'newsletter']);
+        Route::post('stock-notify', [FormController::class, 'stockNotify']);
+    });
+});

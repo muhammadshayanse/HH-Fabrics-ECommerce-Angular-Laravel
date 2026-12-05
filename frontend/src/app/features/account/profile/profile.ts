@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
 
@@ -42,19 +42,20 @@ export class Profile {
   private toast = inject(ToastService);
   pwError = signal('');
 
-  saveProfile(e: Event, f: HTMLFormElement) {
+  async saveProfile(e: Event, f: HTMLFormElement) {
     e.preventDefault();
     if (!f.reportValidity()) return;
     const d = new FormData(f);
-    this.auth.updateProfile({ name: String(d.get('name')).trim(), email: String(d.get('email')).trim(), phone: String(d.get('phone')).trim() });
+    const err = await this.auth.updateProfile({ name: String(d.get('name')).trim(), email: String(d.get('email')).trim(), phone: String(d.get('phone')).trim() });
+    if (err) { this.toast.error(err); return; }
     this.toast.success('Profile details updated.');
   }
-  savePw(e: Event, f: HTMLFormElement) {
+  async savePw(e: Event, f: HTMLFormElement) {
     e.preventDefault();
     if (!f.reportValidity()) return;
     const d = new FormData(f);
     if (d.get('next') !== d.get('confirm')) { this.pwError.set('New passwords do not match.'); return; }
-    const err = this.auth.changePassword(String(d.get('current')), String(d.get('next')));
+    const err = await this.auth.changePassword(String(d.get('current')), String(d.get('next')));
     if (err) { this.pwError.set(err); return; }
     this.pwError.set('');
     f.reset();

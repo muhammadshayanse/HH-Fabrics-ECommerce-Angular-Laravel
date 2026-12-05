@@ -259,8 +259,8 @@ input.admin-search-input:focus-visible {
 
 /* left -> right: -50% se 0 ki taraf. Right -> left chahiye to from/to ulta kar dein */
 @keyframes hh-marquee-ltr {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
 

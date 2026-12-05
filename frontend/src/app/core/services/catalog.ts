@@ -5,7 +5,7 @@ import { Category, Product } from '../models/catalog';
 import { AdminCatalog, AdminProduct } from './admin-catalog';
 
 // Backend tayyar hone par useMock = false karein.
-export const API = { useMock: true, base: 'http://localhost:8000/api/v1' };
+export const API = { useMock: true, mockOrders: false, mockAuth: false, mockCatalog: false, base: 'http://localhost:8000/api/v1' };
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
@@ -33,7 +33,7 @@ export class CatalogService {
   }
 
   categories() {
-    if (!API.useMock) return this.http.get<Category[]>(`${API.base}/categories`);
+    if (!API.mockCatalog) return this.http.get<Category[]>(`${API.base}/categories`);
     return this.http.get<Category[]>('/mock/categories.json').pipe(
       catchError(() => of([] as Category[])),
       map(json => {
@@ -47,7 +47,7 @@ export class CatalogService {
   }
 
   products(categorySlug?: string) {
-    const source = API.useMock
+    const source = API.mockCatalog
       ? defer(() => of(this.storefrontProducts()))
       : this.http.get<Product[]>(`${API.base}/products`);
     return source.pipe(

@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
@@ -12,6 +12,7 @@ export class SignIn {
   private auth = inject(AuthService);
   private router = inject(Router);
   private toast = inject(ToastService);
+  private busy = false;
   mode = signal<'signin' | 'create'>('signin');
   showPw = signal(false);
   error = signal('');
@@ -20,21 +21,25 @@ export class SignIn {
 
   setMode(m: 'signin' | 'create') { this.mode.set(m); this.error.set(''); }
 
-  signin(e: Event, f: HTMLFormElement) {
+  async signin(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
+    if (!f.reportValidity() || this.busy) return;
+    this.busy = true;
     const d = new FormData(f);
-    const err = this.auth.login(String(d.get('identifier')), String(d.get('password')));
+    const err = await this.auth.login(String(d.get('identifier')), String(d.get('password')));
+    this.busy = false;
     if (err) { this.error.set(err); return; }
     this.toast.success('Welcome back.');
     this.router.navigateByUrl('/account');
   }
-  create(e: Event, f: HTMLFormElement) {
+  async create(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
+    if (!f.reportValidity() || this.busy) return;
     const d = new FormData(f);
     if (d.get('password') !== d.get('confirm')) { this.error.set('Passwords do not match.'); return; }
-    const err = this.auth.register(String(d.get('name')).trim(), String(d.get('email')).trim(), String(d.get('phone')).trim(), String(d.get('password')));
+    this.busy = true;
+    const err = await this.auth.register(String(d.get('name')).trim(), String(d.get('email')).trim(), String(d.get('phone')).trim(), String(d.get('password')));
+    this.busy = false;
     if (err) { this.error.set(err); return; }
     this.toast.success('Account created.');
     this.router.navigateByUrl('/account');
