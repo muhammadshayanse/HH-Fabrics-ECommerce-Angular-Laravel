@@ -27,6 +27,12 @@ class PaymentProofController extends Controller
             'proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
+        // File ko asal mein image ki tarah decode karo (naam ya extension par bharosa nahi)
+        $file = $r->file('proof');
+        $info = @getimagesize($file->getRealPath());
+        if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['proof' => 'The proof must be a real JPG, PNG or WebP image.']);
+        }
         $p = $this->payments->attachProof($order, trim($d['reference']), $r->file('proof'));
 
         return response()->json([

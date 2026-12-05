@@ -1,25 +1,20 @@
 <div class="bg-light-surface-container-low text-light-on-surface border-b border-light-outline-variant px-page-margin lg:px-gutter-xl py-1.5 lg:py-2">
-  <div class="max-w-[1440px] mx-auto flex items-center gap-gutter-md">
-
-    <div class="hh-marquee flex-1 min-w-0 overflow-hidden">
-      <span class="sr-only">Free delivery over {{ site.freeDeliveryAbove | rs }}. Cash on delivery nationwide. Hand-inspected 4.5 m cuts.</span>
-      <div class="hh-mq-track font-body text-body-sm" aria-hidden="true">
-        @for (n of [1, 2]; track n) {
-          <div class="hh-mq-group" [class.hh-mq-dup]="n === 2">
-            @for (r of [1, 2]; track r) {
-              <span class="hh-mq-item" [class.hh-mq-dup]="r === 2">Free delivery over {{ site.freeDeliveryAbove | rs }}</span>
-              <span class="hh-mq-sep" [class.hh-mq-dup]="r === 2"></span>
-              <span class="hh-mq-item text-light-on-surface-variant" [class.hh-mq-dup]="r === 2">Cash on delivery nationwide</span>
-              <span class="hh-mq-sep" [class.hh-mq-dup]="r === 2"></span>
-              <span class="hh-mq-item text-light-on-surface-variant" [class.hh-mq-dup]="r === 2">Hand-inspected 4.5 m cuts</span>
-              <span class="hh-mq-sep" [class.hh-mq-dup]="r === 2"></span>
-            }
+  <div class="max-w-[1440px] mx-auto flex items-center gap-gutter-lg">
+    <div class="hh-marquee flex-1 min-w-0" role="marquee" aria-label="Store announcements">
+      <div class="hh-marquee-track font-body text-body-sm">
+        @for (i of [0, 1, 2, 3]; track i) {
+          <div class="flex items-center shrink-0" [class.hh-marquee-dup]="i > 0" [attr.aria-hidden]="i > 0 ? 'true' : null">
+            <span class="px-gutter-lg">Free delivery over {{ site.freeDeliveryAbove | rs }}</span>
+            <span class="w-1.5 h-1.5 rotate-45 bg-taupe-gold shrink-0" aria-hidden="true"></span>
+            <span class="px-gutter-lg text-light-on-surface-variant">Cash on delivery nationwide</span>
+            <span class="w-1.5 h-1.5 rotate-45 bg-taupe-gold shrink-0" aria-hidden="true"></span>
+            <span class="px-gutter-lg text-light-on-surface-variant">Hand-inspected 4.5 m cuts</span>
+            <span class="w-1.5 h-1.5 rotate-45 bg-taupe-gold shrink-0" aria-hidden="true"></span>
           </div>
         }
       </div>
     </div>
-
-    <div class="hidden lg:flex shrink-0 items-center gap-gutter-md font-label text-label-sm uppercase text-light-secondary">
+    <div class="hidden lg:flex items-center gap-gutter-md shrink-0 font-label text-label-sm uppercase text-light-secondary">
       <a routerLink="/track-order" class="hover:text-light-primary transition-colors">Track Order</a>
       <span class="w-px h-3 bg-light-outline-variant" aria-hidden="true"></span>
       <a routerLink="/faq" class="hover:text-light-primary transition-colors">Help &amp; Care</a>
