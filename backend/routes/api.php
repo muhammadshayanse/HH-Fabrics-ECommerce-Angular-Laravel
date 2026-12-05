@@ -129,6 +129,16 @@ Route::prefix('v1')->group(function () {
         Route::get('warehouses', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'index']);
         Route::post('warehouses', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'store']);
         Route::post('warehouses/{id}/active', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'setActive']);
+        // ---- after-sales + coupons admin (B9 slice 5a) ----
+        Route::get('returns', [\App\Http\Controllers\Api\Admin\AfterSalesController::class, 'returns']);
+        Route::post('returns/{id}/decide', [\App\Http\Controllers\Api\Admin\AfterSalesController::class, 'decide']);
+        Route::post('returns/{id}/complete', [\App\Http\Controllers\Api\Admin\AfterSalesController::class, 'complete']);
+        Route::get('reviews', [\App\Http\Controllers\Api\Admin\AfterSalesController::class, 'reviews']);
+        Route::post('reviews/{id}/moderate', [\App\Http\Controllers\Api\Admin\AfterSalesController::class, 'moderate']);
+        Route::get('coupons', [\App\Http\Controllers\Api\Admin\CouponController::class, 'index']);
+        Route::post('coupons', [\App\Http\Controllers\Api\Admin\CouponController::class, 'store']);
+        Route::post('coupons/{id}/active', [\App\Http\Controllers\Api\Admin\CouponController::class, 'setActive']);
+        Route::delete('coupons/{id}', [\App\Http\Controllers\Api\Admin\CouponController::class, 'destroy']);
     });
 
     // Public forms (rate limited)
