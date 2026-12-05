@@ -56,6 +56,7 @@ Route::prefix('v1')->group(function () {
         Route::post('wishlist/sync', [\App\Http\Controllers\Api\WishlistController::class, 'sync']);
         Route::put('wishlist/{slug}', [\App\Http\Controllers\Api\WishlistController::class, 'store']);
         Route::delete('wishlist/{slug}', [\App\Http\Controllers\Api\WishlistController::class, 'destroy']);
+
         Route::get('orders', [OrderController::class, 'index']);
         Route::get('orders/{no}', [OrderController::class, 'show']);
         Route::post('orders/{no}/cancel', [OrderController::class, 'cancel']);
@@ -83,6 +84,13 @@ Route::prefix('v1')->group(function () {
         Route::post('staff', [\App\Http\Controllers\Api\Admin\StaffController::class, 'store']);
         Route::put('staff/{id}', [\App\Http\Controllers\Api\Admin\StaffController::class, 'update']);
         Route::post('staff/{id}/active', [\App\Http\Controllers\Api\Admin\StaffController::class, 'setActive']);
+
+        Route::get('orders', [\App\Http\Controllers\Api\Admin\OrderController::class, 'index']);
+        Route::get('orders/{no}', [\App\Http\Controllers\Api\Admin\OrderController::class, 'show']);
+        Route::post('orders/{no}/status', [\App\Http\Controllers\Api\Admin\OrderController::class, 'status']);
+        Route::post('orders/{no}/cancel', [\App\Http\Controllers\Api\Admin\OrderController::class, 'cancel']);
+        Route::put('orders/{no}/shipment', [\App\Http\Controllers\Api\Admin\OrderController::class, 'shipment']);
+        Route::get('shipments', [\App\Http\Controllers\Api\Admin\ShipmentController::class, 'index']);
     });
 
     // Public forms (rate limited)
