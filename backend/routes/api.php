@@ -120,6 +120,15 @@ Route::prefix('v1')->group(function () {
             Route::post('variants/{id}/images/order', 'reorder');
             Route::delete('images/{id}', 'destroyImage');
         });
+        // ---- inventory admin (B9 slice 4) ----
+        Route::get('inventory', [\App\Http\Controllers\Api\Admin\InventoryController::class, 'index']);
+        Route::get('inventory/low-stock', [\App\Http\Controllers\Api\Admin\InventoryController::class, 'lowStock']);
+        Route::get('inventory/movements', [\App\Http\Controllers\Api\Admin\InventoryController::class, 'movements']);
+        Route::post('inventory/adjust', [\App\Http\Controllers\Api\Admin\InventoryController::class, 'adjust']);
+        Route::post('inventory/transfer', [\App\Http\Controllers\Api\Admin\InventoryController::class, 'transfer']);
+        Route::get('warehouses', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'index']);
+        Route::post('warehouses', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'store']);
+        Route::post('warehouses/{id}/active', [\App\Http\Controllers\Api\Admin\WarehouseController::class, 'setActive']);
     });
 
     // Public forms (rate limited)

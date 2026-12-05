@@ -11,7 +11,7 @@ class EnsureAdminToken
     public function handle(Request $request, Closure $next)
     {
         $u = $request->user();
-        if (! $u || ! $u->tokenCan('admin') || ! $u->roles()->where('name', '!=', 'customer')->exists()) {
+        if (! $u || ! $u->tokenCan('admin') || (int) ($u->is_active ?? 1) === 0 || ! $u->roles()->where('name', '!=', 'customer')->exists()) {
             abort(403, 'Admin access only.');
         }
         return $next($request);
