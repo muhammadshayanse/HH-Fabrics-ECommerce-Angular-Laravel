@@ -98,21 +98,18 @@ export class ReturnRequest {
     return !!d && Date.now() - new Date(d).getTime() > WINDOW_DAYS * 86400000;
   });
 
-  submit(e: Event, f: HTMLFormElement) {
+  busy = false;
+  async submit(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
+    if (!f.reportValidity() || this.busy) return;
     const d = new FormData(f);
     const [type, kind] = String(d.get('type')).split('|');
     const extra = String(d.get('note') ?? '').trim();
     const note = (kind ? 'Preferred: ' + kind + (extra ? '. ' : '') : '') + extra;
-    this.orders.patch(this.no, {
-      returnRequest: {
-        type: type as 'exchange' | 'return',
-        reason: String(d.get('reason')),
-        note,
-        createdAt: new Date().toISOString(),
-      },
-    });
+    this.busy = true;
+    const err = await this.orders.requestReturn(this.no, { type: type as 'exchange' | 'return', reason: String(d.get('reason')), note });
+    this.busy = false;
+    if (err) { this.toast.error(err); return; }
     this.toast.success('Request sent. We will contact you shortly.');
     this.router.navigate(['/account/orders', this.no]);
   }

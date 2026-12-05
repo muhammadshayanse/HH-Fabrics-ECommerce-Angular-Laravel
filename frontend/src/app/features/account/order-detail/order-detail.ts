@@ -141,18 +141,20 @@ export class OrderDetail {
   date(s: string) { return new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
   pay(k: string) { return PAY[k] ?? k; }
   startReview(slug: string) { this.rating.set(5); this.reviewing.set(slug); }
-  saveReview(e: Event, f: HTMLFormElement, no: string, slug: string) {
+  async saveReview(e: Event, f: HTMLFormElement, no: string, slug: string) {
     e.preventDefault();
     if (!f.reportValidity()) return;
-    this.reviews.add(no, slug, this.rating(), String(new FormData(f).get('text')).trim());
+    const err = await this.reviews.add(no, slug, this.rating(), String(new FormData(f).get('text')).trim());
+    if (err) { this.toast.error(err); return; }
     this.reviewing.set('');
     this.toast.success('Thank you for your review.');
   }
-  saveReturn(e: Event, f: HTMLFormElement, no: string) {
+  async saveReturn(e: Event, f: HTMLFormElement, no: string) {
     e.preventDefault();
     if (!f.reportValidity()) return;
     const d = new FormData(f);
-    this.orders.patch(no, { returnRequest: { type: d.get('type') as 'exchange' | 'return', reason: String(d.get('reason')), note: String(d.get('note') ?? ''), createdAt: new Date().toISOString() } });
+    const err = await this.orders.requestReturn(no, { type: d.get('type') as 'exchange' | 'return', reason: String(d.get('reason')), note: String(d.get('note') ?? '') });
+    if (err) { this.toast.error(err); return; }
     this.returning.set(false);
     this.toast.success('Request sent. We will contact you shortly.');
   }

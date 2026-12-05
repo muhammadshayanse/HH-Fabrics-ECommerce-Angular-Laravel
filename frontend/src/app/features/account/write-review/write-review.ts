@@ -80,13 +80,15 @@ export class WriteReview {
   line = computed(() => this.order()?.lines.find(l => l.productSlug === this.slug) ?? null);
 
   fill(n: number) { return n <= this.rating() ? "'FILL' 1" : "'FILL' 0"; }
-  submit(e: Event, f: HTMLFormElement) {
+  busy = false;
+  async submit(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
+    if (!f.reportValidity() || this.busy) return;
     const d = new FormData(f);
-    const title = String(d.get('title') ?? '').trim();
-    const body = String(d.get('text') ?? '').trim();
-    this.reviews.add(this.no, this.slug, this.rating(), title ? title + ' - ' + body : body);
+    this.busy = true;
+    const err = await this.reviews.add(this.no, this.slug, this.rating(), String(d.get('text') ?? '').trim(), String(d.get('title') ?? '').trim());
+    this.busy = false;
+    if (err) { this.toast.error(err); return; }
     this.toast.success('Thank you. Your review has been submitted for moderation.');
     this.router.navigate(['/account/orders', this.no]);
   }

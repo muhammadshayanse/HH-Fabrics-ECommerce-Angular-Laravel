@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Observable, delay, of, switchMap, tap, throwError, timer } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, delay, firstValueFrom, of, switchMap, tap, throwError, timer } from 'rxjs';
 import { API } from './catalog';
 import { AuthService } from './auth';
 import { deliveryFee } from '../config/commerce';
@@ -46,6 +46,26 @@ export class OrderService {
       return timer(600).pipe(switchMap(() => throwError(() => new Error('Simulated failure'))));
     }
     return of(this.build(input)).pipe(delay(700), tap(o => this.save([o, ...this.orders()])));
+  }
+
+  /** Return / exchange request. Error message ya null (kamyabi). Server 7-din ka rule khud check karta hai. */
+  async requestReturn(no: string, r: { type: 'exchange' | 'return'; reason: string; note: string }): Promise<string | null> {
+    if (API.mockOrders) { this.patch(no, { returnRequest: { ...r, createdAt: new Date().toISOString() } }); return null; }
+    try {
+      const res = await firstValueFrom(this.http.post<{ type: 'exchange' | 'return'; reason: string; note?: string; createdAt: string }>(
+        `${API.base}/orders/${encodeURIComponent(no)}/return`,
+        { type: r.type, reason: r.reason, details: r.note, confirmUncut: true }));
+      this.patch(no, { returnRequest: { type: res.type, reason: res.reason, note: res.note ?? '', createdAt: res.createdAt } });
+      return null;
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) {
+        if (e.status === 0) return 'Cannot reach the server. Please try again.';
+        const errs = e.error?.errors;
+        if (errs) { const first = Object.values(errs)[0] as string[] | undefined; if (first?.[0]) return first[0]; }
+        if (e.error?.message) return String(e.error.message);
+      }
+      return 'Something went wrong. Please try again.';
+    }
   }
 
   get(no: string): Order | null { return this.orders().find(o => o.orderNo === no) ?? null; }
