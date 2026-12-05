@@ -66,11 +66,14 @@ export class AdminLogin {
     if (this.auth.isAdmin()) this.router.navigate(['/admin']);
   }
 
-  submit(e: Event, f: HTMLFormElement) {
+  private busy = false;
+  async submit(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
+    if (!f.reportValidity() || this.busy) return;
+    this.busy = true;
     const d = new FormData(f);
-    const err = this.auth.login(String(d.get('email')), String(d.get('password')));
+    const err = await this.auth.login(String(d.get('email')), String(d.get('password')));
+    this.busy = false;
     if (err) { this.error.set(err); return; }
     this.router.navigate(['/admin']);
   }
