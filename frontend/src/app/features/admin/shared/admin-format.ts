@@ -1,4 +1,4 @@
-import { AdminOrderStatus } from '../../../core/mock/admin-mock';
+import { AdminOrderStatus } from '../../../core/models/admin';
 
 export const ORDER_FLOW: AdminOrderStatus[] = ['placed', 'confirmed', 'packed', 'shipped', 'delivered'];
 export const ALL_STATUSES: AdminOrderStatus[] = [...ORDER_FLOW, 'cancelled'];

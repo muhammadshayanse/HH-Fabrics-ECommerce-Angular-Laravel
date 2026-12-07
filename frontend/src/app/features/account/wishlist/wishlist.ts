@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { CatalogService } from '../../../core/services/catalog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ProductCard } from '../../../shared/components/product-card/product-card';
 import { WishlistService } from '../../../core/services/wishlist';
@@ -28,7 +28,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 })
 export class Wishlist {
   wl = inject(WishlistService);
-  private data = toSignal(inject(HttpClient).get<any>('/mock/products.json'), { initialValue: [] as any });
+  private data = toSignal(inject(CatalogService).products(), { initialValue: [] as any });
   items = computed(() => {
     const d = this.data();
     const all: any[] = Array.isArray(d) ? d : (d?.products ?? []);

@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API } from './catalog';
-import { AdminOrderStatus, AdminPaymentStatus } from '../mock/admin-mock';
+import { AdminOrderStatus, AdminPaymentStatus } from '../models/admin';
 
 export interface AdminPaymentView {
   id: number; method: string; amount: number; status: string;

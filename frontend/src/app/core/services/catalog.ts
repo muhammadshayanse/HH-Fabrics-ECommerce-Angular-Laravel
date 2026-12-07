@@ -2,9 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
 import { Category, Product } from '../models/catalog';
+import { environment } from '../../../environments/environment';
 
-// Backend tayyar hone par useMock = false karein.
-export const API = { useMock: true, mockOrders: false, mockAuth: false, mockCatalog: false, base: 'http://localhost:8000/api/v1' };
+export const API = { mockOrders: false, mockAuth: false, base: environment.apiUrl };
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {

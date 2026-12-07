@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API } from './catalog';
 import { apiError } from './admin-orders';
-import { AdminOrderStatus } from '../mock/admin-mock';
+import { AdminOrderStatus } from '../models/admin';
 
 export type ReportPeriod = '7d' | '30d' | 'quarter';
 

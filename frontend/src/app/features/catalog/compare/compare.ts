@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { CatalogService } from '../../../core/services/catalog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { CompareService, COMPARE_MAX } from '../../../core/services/compare';
@@ -85,7 +85,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 export class Compare {
   cmp = inject(CompareService);
   max = COMPARE_MAX;
-  private data = toSignal(inject(HttpClient).get<any>('/mock/products.json'), { initialValue: [] as any });
+  private data = toSignal(inject(CatalogService).products(), { initialValue: [] as any });
   items = computed(() => {
     const d = this.data();
     const all: any[] = Array.isArray(d) ? d : (d?.products ?? []);
