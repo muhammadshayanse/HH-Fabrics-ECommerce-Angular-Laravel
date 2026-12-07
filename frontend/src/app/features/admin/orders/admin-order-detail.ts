@@ -1,8 +1,10 @@
 import { Component, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminOrdersApi } from '../../../core/services/admin-orders';
+import { AdminAuthService } from '../../../core/services/admin-auth';
 import { AdminPageHeader } from '../shared/page-header';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { METHOD_LABEL, ORDER_FLOW, PAY_LABEL, fdatetime, payClass, rs, statusClass } from '../shared/admin-format';
@@ -107,8 +109,30 @@ import { METHOD_LABEL, ORDER_FLOW, PAY_LABEL, fdatetime, payClass, rs, statusCla
         <h2 class="font-headline text-title-lg mb-gutter-sm">Payment</h2>
         <p class="font-body text-body-sm mb-gutter-sm">{{ method[o.method] }}</p>
         <span class="px-2 py-0.5 rounded-sm font-label text-label-sm uppercase" [class]="payClass(o.paymentStatus)">{{ payLabel[o.paymentStatus] }}</span>
+        @if (pay(); as p) {
+          @if (p.reference) { <p class="font-body text-body-sm mt-gutter-sm">Reference: <span class="font-label text-label-md">{{ p.reference }}</span></p> }
+          @if (p.notes) { <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Note: {{ p.notes }}</p> }
+          @if (p.proofs.length && canPay()) {
+            <div class="no-print flex flex-wrap gap-gutter-sm mt-gutter-sm">
+              @for (x of p.proofs; track x.id; let i = $index) {
+                <button type="button" [disabled]="busy()" (click)="viewProof(p.id, x.id)" class="inline-flex items-center gap-1 px-gutter-md h-10 rounded-sm border border-light-outline-variant font-label text-label-md hover:border-light-primary disabled:opacity-50">
+                  <span class="material-symbols-outlined text-[18px]">image</span>Proof {{ i + 1 }}</button>
+              }
+            </div>
+          }
+        }
         @if (o.method !== 'cod' && o.paymentStatus === 'awaiting') {
-          <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Check the transfer in your bank or wallet app before verifying. A screenshot alone is not proof. Verify and reject buttons connect in the next step.</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Check the transfer in your bank or wallet app before verifying. A screenshot alone is not proof.</p>
+          @if (!canPay()) {
+            <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Only staff with the payment permission can verify or reject.</p>
+          } @else if (payAwaiting()) {
+            <div class="no-print flex gap-gutter-sm mt-gutter-md">
+              <button type="button" [disabled]="busy()" (click)="openVerify()" class="px-gutter-md h-10 rounded-sm bg-success text-on-success font-label text-label-md disabled:opacity-50">Verify</button>
+              <button type="button" [disabled]="busy()" (click)="openReject()" class="px-gutter-md h-10 rounded-sm border border-error text-error font-label text-label-md disabled:opacity-50">Reject</button>
+            </div>
+          } @else {
+            <p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-sm">Waiting for the customer to send the payment reference and proof.</p>
+          }
         }
       </section>
 
@@ -128,6 +152,47 @@ import { METHOD_LABEL, ORDER_FLOW, PAY_LABEL, fdatetime, payClass, rs, statusCla
   </div>
 
   <app-confirm-dialog [(open)]="dlgOpen" title="Cancel this order?" message="The order will be cancelled and reserved stock released. This cannot be undone." confirmLabel="Cancel order" [danger]="true" (confirmed)="cancel()" />
+
+  @if (form(); as f) {
+    <div class="no-print fixed inset-0 z-[60] flex items-center justify-center p-gutter-lg">
+      <button type="button" aria-label="Close" class="absolute inset-0 bg-black/50" (click)="form.set(null)"></button>
+      <div role="dialog" aria-modal="true" class="relative w-full max-w-md bg-light-surface-container-lowest rounded p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <h2 class="font-headline text-headline-md">{{ f === 'verify' ? 'Verify payment' : 'Reject payment' }}</h2>
+        @if (f === 'verify') {
+          <p class="font-body text-body-md text-light-on-surface-variant">Enter the amount that reached your account. It must match the order total.</p>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Amount received (Rs.)</span>
+            <input type="number" min="1" [value]="amount()" (input)="amount.set($any($event.target).value)" class="h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md tabular-nums">
+          </label>
+        } @else {
+          <p class="font-body text-body-md text-light-on-surface-variant">The customer will need to pay again. Add the reason so your team knows why.</p>
+        }
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-variant">{{ f === 'verify' ? 'Note (optional)' : 'Reason' }}</span>
+          <textarea rows="3" [value]="note()" (input)="note.set($any($event.target).value)" class="p-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md"></textarea>
+        </label>
+        @if (formError()) { <p role="alert" class="font-body text-body-sm text-error">{{ formError() }}</p> }
+        <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
+          <button type="button" (click)="form.set(null)" class="px-gutter-lg h-11 rounded-sm border border-light-outline-variant font-label text-label-md hover:border-light-primary">Cancel</button>
+          <button type="button" [disabled]="busy()" (click)="submitForm()" class="px-gutter-lg h-11 rounded-sm font-label text-label-md disabled:opacity-50"
+            [class.bg-error]="f === 'reject'" [class.text-on-error]="f === 'reject'" [class.bg-light-primary]="f === 'verify'" [class.text-light-on-primary]="f === 'verify'">{{ f === 'verify' ? 'Verify' : 'Reject' }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (proofUrl(); as u) {
+    <div class="no-print fixed inset-0 z-[60] flex items-center justify-center p-gutter-lg">
+      <button type="button" aria-label="Close" class="absolute inset-0 bg-black/70" (click)="closeProof()"></button>
+      <div class="relative w-full max-w-3xl max-h-[90vh] bg-light-surface-container-lowest rounded p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex justify-end">
+          <button type="button" (click)="closeProof()" aria-label="Close proof" class="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined">close</span></button>
+        </div>
+        <img [src]="u" alt="Payment proof" class="max-h-[78vh] object-contain mx-auto">
+      </div>
+    </div>
+  }
 }`,
 })
 export class AdminOrderDetail {
@@ -152,6 +217,54 @@ export class AdminOrderDetail {
     effect(() => { const o = this.order(); this.courier.set(o?.courier ?? ''); this.track.set(o?.tracking ?? ''); });
   }
 
+  auth = inject(AdminAuthService);
+  private san = inject(DomSanitizer);
+  canPay = computed(() => this.auth.can('payments.verify'));
+  pay = computed(() => { const l = this.order()?.payments ?? []; return l.length ? l[l.length - 1] : null; });
+  payAwaiting = computed(() => this.pay()?.status === 'awaiting_verification');
+  form = signal<'verify' | 'reject' | null>(null);
+  amount = signal(''); note = signal(''); formError = signal('');
+  proofUrl = signal<SafeUrl | null>(null);
+  private proofRaw = '';
+
+  openVerify() {
+    const p = this.pay(); if (!p) return;
+    this.amount.set(String(p.amount)); this.note.set(''); this.formError.set(''); this.form.set('verify');
+  }
+  openReject() { this.note.set(''); this.formError.set(''); this.form.set('reject'); }
+
+  async submitForm() {
+    const o = this.order(), p = this.pay(), f = this.form();
+    if (!o || !p || !f || this.busy()) return;
+    if (f === 'verify') {
+      const n = Number(this.amount());
+      if (!Number.isInteger(n) || n < 1) { this.formError.set('Enter the amount received in rupees.'); return; }
+    }
+    if (f === 'reject' && this.note().trim().length < 3) { this.formError.set('Please add a reason (at least 3 characters).'); return; }
+    this.busy.set(true);
+    const err = f === 'verify'
+      ? await this.api.verifyPayment(o.id, p.id, Number(this.amount()), this.note().trim())
+      : await this.api.rejectPayment(o.id, p.id, this.note().trim());
+    this.busy.set(false);
+    if (err) { this.formError.set(err); return; }
+    this.form.set(null);
+    this.say(null, f === 'verify' ? 'Payment verified.' : 'Payment rejected.');
+  }
+
+  async viewProof(paymentId: number, proofId: number) {
+    if (this.busy()) return;
+    this.busy.set(true);
+    const r = await this.api.proofBlobUrl(paymentId, proofId);
+    this.busy.set(false);
+    if (!r.url) { this.say(r.error ?? 'Could not open the proof.', ''); return; }
+    this.closeProof();
+    this.proofRaw = r.url;
+    this.proofUrl.set(this.san.bypassSecurityTrustUrl(r.url));
+  }
+  closeProof() {
+    if (this.proofRaw) { URL.revokeObjectURL(this.proofRaw); this.proofRaw = ''; }
+    this.proofUrl.set(null);
+  }
   print() { window.print(); }
   private say(err: string | null, ok: string) { this.isError.set(!!err); this.notice.set(err ?? ok); }
 

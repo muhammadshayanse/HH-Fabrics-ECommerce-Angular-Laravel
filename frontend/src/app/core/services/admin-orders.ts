@@ -4,6 +4,11 @@ import { firstValueFrom } from 'rxjs';
 import { API } from './catalog';
 import { AdminOrderStatus, AdminPaymentStatus } from '../mock/admin-mock';
 
+export interface AdminPaymentView {
+  id: number; method: string; amount: number; status: string;
+  reference: string | null; notes: string | null; verifiedAt: string | null;
+  proofs: { id: number; name: string; size: number }[];
+}
 export interface AdminOrderView {
   id: string; createdAt: string; customer: string; phone: string; city: string;
   address?: string; email?: string | null; notes?: string | null;
@@ -12,6 +17,7 @@ export interface AdminOrderView {
   delivery: string; method: string; paymentStatus: AdminPaymentStatus; status: AdminOrderStatus;
   tracking?: string | null; courier?: string | null;
   rawStatus: string; refundDue: boolean; cancelReason?: string | null; couponCode?: string | null;
+  payments?: AdminPaymentView[];
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,6 +59,7 @@ export function toView(r: Raw): AdminOrderView {
     paymentStatus: payStatus(r['method'], r['paymentStatus']), status: STATUS[r['status']] ?? 'placed',
     tracking: r['tracking'] ?? sh?.['trackingNumber'] ?? null, courier: r['courier'] ?? sh?.['courier'] ?? null,
     rawStatus: r['status'], refundDue: !!r['refundDue'], cancelReason: r['cancelReason'] ?? null, couponCode: r['couponCode'] ?? null,
+    payments: ((r['payments'] ?? []) as Raw[]).map(p => ({ id: p['id'], method: p['method'], amount: p['amount'], status: p['status'], reference: p['reference'] ?? null, notes: p['notes'] ?? null, verifiedAt: p['verifiedAt'] ?? null, proofs: ((p['proofs'] ?? []) as Raw[]).map(x => ({ id: x['id'], name: x['name'] ?? 'proof', size: x['size'] ?? 0 })) })),
   };
 }
 
@@ -107,6 +114,33 @@ export class AdminOrdersApi {
     return this.act(this.http.put<Raw>(`${API.base}/admin/orders/${encodeURIComponent(no)}/shipment`, { courier, trackingNumber }));
   }
 
+  /** Order detail dobara lo (loading flag ke baghair), taake payment ke baad screen update ho. */
+  async refresh(no: string) {
+    try { this.current.set(toView(await firstValueFrom(this.http.get<Raw>(`${API.base}/admin/orders/${encodeURIComponent(no)}`)))); }
+    catch { /* purana detail dikhta rahe */ }
+  }
+  /** Error message ya null (kamyabi). */
+  async verifyPayment(no: string, paymentId: number, amountReceived: number, note: string): Promise<string | null> {
+    try {
+      await firstValueFrom(this.http.post<Raw>(`${API.base}/admin/payments/${paymentId}/verify`, { amountReceived, note: note || null }));
+      await this.refresh(no);
+      return null;
+    } catch (e) { return apiError(e); }
+  }
+  async rejectPayment(no: string, paymentId: number, note: string): Promise<string | null> {
+    try {
+      await firstValueFrom(this.http.post<Raw>(`${API.base}/admin/payments/${paymentId}/reject`, { note }));
+      await this.refresh(no);
+      return null;
+    } catch (e) { return apiError(e); }
+  }
+  /** Proof private hai: token ke saath blob mangwa ke object URL banta hai. */
+  async proofBlobUrl(paymentId: number, proofId: number): Promise<{ url: string | null; error: string | null }> {
+    try {
+      const blob = await firstValueFrom(this.http.get(`${API.base}/admin/payments/${paymentId}/proofs/${proofId}`, { responseType: 'blob' }));
+      return { url: URL.createObjectURL(blob), error: null };
+    } catch (e) { return { url: null, error: apiError(e) }; }
+  }
   private async act(req: import('rxjs').Observable<Raw>): Promise<string | null> {
     try { this.current.set(toView(await firstValueFrom(req))); return null; }
     catch (e) { return apiError(e); }
