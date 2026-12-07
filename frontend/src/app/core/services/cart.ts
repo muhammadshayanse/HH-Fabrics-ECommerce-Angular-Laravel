@@ -1,4 +1,4 @@
-﻿import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { deliveryFee } from '../config/commerce';
 import { CartLine } from '../models/catalog';
@@ -9,7 +9,10 @@ type Len = CartLine['length'];
 export class CartService {
   private browser = isPlatformBrowser(inject(PLATFORM_ID));
   lines = signal<CartLine[]>(this.load());
+  /** Lagaya hua coupon (server se valid hone ke baad). Checkout tak saath jata hai. */
+  couponCode = signal<string>(this.loadCoupon());
   count = computed(() => this.lines().reduce((n, l) => n + l.qty, 0));
+  // Sirf fallback dikhane ke liye. Asli totals QuoteService (server) se aate hain.
   subtotal = computed(() => this.lines().reduce((s, l) => s + l.price * l.qty, 0));
   delivery = computed(() => deliveryFee(this.subtotal(), 'standard'));
   total = computed(() => this.subtotal() + this.delivery());
@@ -31,7 +34,8 @@ export class CartService {
       this.match(l, variantId, length) ? { ...l, qty: Math.max(1, qty) } : l));
     this.save();
   }
-  clear() { this.lines.set([]); this.save(); }
+  setCoupon(code: string) { this.couponCode.set(code.trim()); this.save(); }
+  clear() { this.lines.set([]); this.couponCode.set(''); this.save(); }
 
   private match(l: CartLine, id: number, len?: Len) {
     return l.variantId === id && (len === undefined || l.length === len);
@@ -40,7 +44,15 @@ export class CartService {
     if (!this.browser) return [];
     try { return JSON.parse(localStorage.getItem('hh_cart') ?? '[]'); } catch { return []; }
   }
+  private loadCoupon(): string {
+    if (!this.browser) return '';
+    try { return localStorage.getItem('hh_coupon') ?? ''; } catch { return ''; }
+  }
   private save() {
-    if (this.browser) localStorage.setItem('hh_cart', JSON.stringify(this.lines()));
+    if (!this.browser) return;
+    try {
+      localStorage.setItem('hh_cart', JSON.stringify(this.lines()));
+      localStorage.setItem('hh_coupon', this.couponCode());
+    } catch { /* storage band */ }
   }
 }

@@ -68,6 +68,7 @@ Route::prefix('v1')->group(function () {
 
     // Coupons + payment proof (guest: order number + phone)
     Route::post('coupons/validate', [\App\Http\Controllers\Api\CouponController::class, 'check'])->middleware('throttle:20,1');
+    Route::post('checkout/quote', \App\Http\Controllers\Api\CheckoutQuoteController::class)->middleware('throttle:60,1');
     Route::post('orders/{no}/payment-proof', [\App\Http\Controllers\Api\PaymentProofController::class, 'store'])->middleware('throttle:10,1');
 
     // Staff: payment verification (token "admin" + permission payments.verify)

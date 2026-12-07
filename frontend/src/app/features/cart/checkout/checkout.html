@@ -1,4 +1,4 @@
-﻿<section class="w-full max-w-[1200px] mx-auto px-page-margin py-gutter-xl md:py-section">
+<section class="w-full max-w-[1200px] mx-auto px-page-margin py-gutter-xl md:py-section">
   <div class="flex items-center justify-between mb-gutter-xl">
     <div class="flex items-center gap-gutter-md">
       <a routerLink="/cart" aria-label="Back to cart" class="w-11 h-11 -ml-2 flex items-center justify-center">
@@ -66,7 +66,7 @@
                 <span class="block font-label text-label-lg">{{ d.label }}</span>
                 <span class="block font-body text-body-sm text-light-on-surface-variant">{{ d.eta }}</span>
               </span>
-              <span class="font-label text-label-lg tabular-nums">{{ d.fee === 0 ? 'Free' : (d.fee | rs) }}</span>
+              <span class="font-label text-label-lg tabular-nums">{{ !ready() ? '...' : d.fee === 0 ? 'Free' : (d.fee | rs) }}</span>
             </label>
           }
         </fieldset>
@@ -97,23 +97,26 @@
           @for (l of cart.lines(); track l.variantId + '-' + l.length) {
             <li class="flex justify-between gap-gutter-md">
               <span>{{ l.name }} &mdash; {{ l.color }} ({{ l.length === 'double' ? '9 m' : '4.5 m' }}) &times; {{ l.qty }}</span>
-              <span class="tabular-nums shrink-0">{{ l.price * l.qty | rs }}</span>
+              <span class="tabular-nums shrink-0">{{ lineTotal(l) | rs }}</span>
             </li>
           }
         </ul>
         <dl class="mt-gutter-lg flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-lg font-body text-body-md">
-          <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd></div>
+          <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ subtotal() | rs }}</dd></div>
+          @if (discount() > 0) { <div class="flex justify-between text-success"><dt>Discount</dt><dd class="tabular-nums">- {{ discount() | rs }}</dd></div> }
           <div class="flex justify-between">
             <dt>Delivery</dt>
-            <dd class="tabular-nums">@if (fee() === 0) { <span class="text-success font-medium">Free</span> } @else { {{ fee() | rs }} }</dd>
+            <dd class="tabular-nums">@if (!ready()) { ... } @else if (fee() === 0) { <span class="text-success font-medium">Free</span> } @else { {{ fee() | rs }} }</dd>
           </div>
           <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
-            <dt>Total</dt><dd class="tabular-nums">{{ total() | rs }}</dd>
+            <dt>Total</dt><dd class="tabular-nums">@if (ready()) { {{ totalNum() | rs }} } @else { ... }</dd>
           </div>
         </dl>
-        <button type="submit" [disabled]="submitting()"
+        @if (ready() && !canPlace()) { <p class="mt-gutter-lg font-body text-body-sm text-error">Some items are out of stock or unavailable. <a routerLink="/cart" class="underline">Review your cart</a>.</p> }
+        @if (quoteError()) { <p class="mt-gutter-lg font-body text-body-sm text-error">Could not load prices. Please refresh the page.</p> }
+        <button type="submit" [disabled]="submitting() || !canPlace()"
           class="mt-gutter-xl w-full min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60">
-          @if (submitting()) { Placing order... } @else { Place Order &mdash; {{ total() | rs }} }
+          @if (submitting()) { Placing order... } @else { Place Order &mdash; {{ totalNum() | rs }} }
         </button>
         <p class="mt-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Secure checkout | Easy exchange</p>
       </aside>

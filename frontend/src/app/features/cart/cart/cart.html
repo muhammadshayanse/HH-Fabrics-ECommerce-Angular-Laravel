@@ -1,4 +1,4 @@
-﻿<section class="w-full max-w-[1200px] mx-auto px-page-margin py-gutter-xl md:py-section">
+<section class="w-full max-w-[1200px] mx-auto px-page-margin py-gutter-xl md:py-section">
   <div class="flex items-center gap-gutter-md mb-gutter-xl">
     <a routerLink="/shop" aria-label="Back to shop" class="md:hidden w-11 h-11 -ml-2 flex items-center justify-center">
       <span class="material-symbols-outlined">arrow_back</span>
@@ -16,7 +16,7 @@
     <div class="grid gap-gutter-xl lg:grid-cols-[1fr_380px] items-start">
       <div class="flex flex-col gap-gutter-lg">
 
-        @if (cart.subtotal() >= free) {
+        @if (unlocked()) {
           <p class="flex items-center gap-gutter-sm rounded border border-success/30 bg-success/10 px-gutter-lg py-gutter-md font-body text-body-sm text-success">
             <span class="material-symbols-outlined text-[20px]">local_shipping</span>
             You unlocked free nationwide delivery (orders above {{ free | rs }}).
@@ -53,8 +53,9 @@
               </div>
               <div class="flex items-center justify-between gap-gutter-md mt-auto">
                 <app-quantity-stepper [value]="l.qty" (valueChange)="setQty(l, $event)" [max]="maxFor(l)" />
-                <span class="font-label text-label-lg tabular-nums">{{ l.price * l.qty | rs }}</span>
+                <span class="font-label text-label-lg tabular-nums">{{ lineTotal(l) | rs }}</span>
               </div>
+              @if (!lineOk(l)) { <p class="font-body text-body-sm text-error">This item is not available in this quantity. Please change it or remove it.</p> }
               @if (l.qty >= maxFor(l) && maxFor(l) < 99) {
                 <p class="font-body text-body-sm text-error">Only {{ maxFor(l) }} available in stock.</p>
               }
@@ -75,25 +76,28 @@
             class="min-h-[48px] px-gutter-lg rounded-sm border border-light-primary text-light-primary font-label text-label-lg">Apply</button>
         </div>
         @if (couponError()) { <p class="mt-1 font-body text-body-sm text-error">{{ couponError() }}</p> }
+        @if (cart.couponCode()) { <p class="mt-1 font-body text-body-sm text-success">Coupon {{ cart.couponCode() }} applied. <button type="button" (click)="removeCoupon()" class="underline">Remove</button></p> }
 
         <dl class="mt-gutter-xl flex flex-col gap-gutter-md font-body text-body-md">
-          <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd></div>
+          <div class="flex justify-between"><dt>Subtotal</dt><dd class="tabular-nums">{{ subtotal() | rs }}</dd></div>
+          @if (discount() > 0) { <div class="flex justify-between text-success"><dt>Discount</dt><dd class="tabular-nums">- {{ discount() | rs }}</dd></div> }
           <div class="flex justify-between">
             <dt>Delivery</dt>
             <dd class="text-right">
-              @if (cart.subtotal() >= free) { <span class="text-success font-medium">Free (above {{ free | rs }})</span> }
+              @if (unlocked()) { <span class="text-success font-medium">Free (above {{ free | rs }})</span> }
               @else { <span class="text-light-on-surface-variant">Calculated at checkout</span> }
             </dd>
           </div>
           <div class="flex justify-between border-t border-light-outline-variant pt-gutter-md font-label text-title-md">
-            <dt>Total</dt><dd class="tabular-nums">{{ cart.subtotal() | rs }}</dd>
+            <dt>Total</dt><dd class="tabular-nums">{{ total() | rs }}</dd>
           </div>
         </dl>
 
-        <a routerLink="/checkout"
+        <a routerLink="/checkout" [class.pointer-events-none]="blocked()" [class.opacity-50]="blocked()" [attr.aria-disabled]="blocked()"
            class="mt-gutter-xl flex items-center justify-center min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg">Proceed to Checkout</a>
         <a routerLink="/shop"
            class="mt-gutter-md flex items-center justify-center min-h-[48px] rounded-sm border border-taupe-gold text-light-on-surface font-label text-label-lg">Continue shopping</a>
+        @if (quoteError()) { <p class="mt-gutter-md text-center font-body text-body-sm text-error">Could not load prices. Please refresh the page.</p> }
         <p class="mt-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant">Secure checkout | Easy exchange</p>
       </aside>
     </div>
