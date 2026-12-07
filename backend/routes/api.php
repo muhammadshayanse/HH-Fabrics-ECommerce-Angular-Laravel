@@ -146,6 +146,20 @@ Route::prefix('v1')->group(function () {
         Route::post('customers/{id}/block', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'block']);
         Route::get('dashboard', [\App\Http\Controllers\Api\Admin\InsightsController::class, 'dashboard']);
         Route::get('reports', [\App\Http\Controllers\Api\Admin\InsightsController::class, 'reports']);
+
+        // ---- banners, pages, wholesale, messages (B9 slice 5b-2) ----
+        Route::get('banners', [\App\Http\Controllers\Api\Admin\ContentController::class, 'banners']);
+        Route::post('banners', [\App\Http\Controllers\Api\Admin\ContentController::class, 'storeBanner']);
+        Route::post('banners/{id}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'updateBanner']);
+        Route::post('banners/{id}/active', [\App\Http\Controllers\Api\Admin\ContentController::class, 'setBannerActive']);
+        Route::post('banners/{id}/move', [\App\Http\Controllers\Api\Admin\ContentController::class, 'moveBanner']);
+        Route::delete('banners/{id}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'destroyBanner']);
+        Route::get('pages', [\App\Http\Controllers\Api\Admin\ContentController::class, 'pages']);
+        Route::put('pages/{slug}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'updatePage']);
+        Route::get('wholesale', [\App\Http\Controllers\Api\Admin\InboxController::class, 'wholesale']);
+        Route::patch('wholesale/{id}', [\App\Http\Controllers\Api\Admin\InboxController::class, 'updateWholesale']);
+        Route::get('messages', [\App\Http\Controllers\Api\Admin\InboxController::class, 'messages']);
+        Route::patch('messages/{kind}/{id}', [\App\Http\Controllers\Api\Admin\InboxController::class, 'updateMessage']);
     });
 
     // Public forms (rate limited)
