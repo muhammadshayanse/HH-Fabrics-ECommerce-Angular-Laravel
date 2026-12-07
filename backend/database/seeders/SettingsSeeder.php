@@ -17,9 +17,9 @@ class SettingsSeeder extends Seeder
             ['store.tagline', 'Unstitched Suiting', 'string', 'store'],
             ['store.phone', '+92 307 2920092', 'string', 'store'],
             ['store.whatsapp', '923072920092', 'string', 'store'],
-            ['store.email', 'care@hhfabrics.pk', 'string', 'store'],
+            ['store.email', 'hhfabrics.com@gmail.com', 'string', 'store'],
             ['store.address', 'Ghousia Market, Shop No. 4, Chagla Street, Kharadar, Karachi', 'string', 'store'],
-            ['store.hours', 'Mon-Sat, 10:00 AM - 8:00 PM', 'string', 'store'],
+            ['store.hours', 'Mon-Sat, 12:00 PM - 9:00 PM', 'string', 'store'],
 
             ['delivery.free_above', '6000', 'int', 'delivery'],
             ['delivery.standard_fee', '250', 'int', 'delivery'],
