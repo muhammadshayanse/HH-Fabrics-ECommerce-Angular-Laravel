@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 Schedule::command('hh:prune-reservations')->hourly()->withoutOverlapping();
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('hh:backup')->dailyAt('02:30')->withoutOverlapping();
