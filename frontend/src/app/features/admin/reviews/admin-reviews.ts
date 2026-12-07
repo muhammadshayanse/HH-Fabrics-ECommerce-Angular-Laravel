@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AdminAfterSales } from '../../../core/services/admin-aftersales';
 import { AdminPageHeader } from '../shared/page-header';
@@ -58,11 +59,16 @@ export class AdminReviews {
   tab = signal('pending');
   notice = signal(''); isError = signal(false);
 
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.svc.load().then(() => { if (this.svc.error()) { this.isError.set(true); this.notice.set(this.svc.error()); } });
+    }
+  }
   list = computed(() => this.svc.reviews().filter(r => r.status === this.tab()));
   stars(n: number) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
 
-  act(id: number, status: 'approved' | 'rejected') {
-    const err = this.svc.moderate(id, status);
+  async act(id: number, status: 'approved' | 'rejected') {
+    const err = await this.svc.moderate(id, status);
     this.isError.set(!!err);
     this.notice.set(err ?? (status === 'approved' ? 'Review published.' : 'Review rejected.'));
   }

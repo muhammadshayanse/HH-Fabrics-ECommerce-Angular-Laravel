@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { AdminOps, Coupon } from '../../../core/services/admin-ops';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AdminCouponsApi, Coupon } from '../../../core/services/admin-coupons-api';
 import { AdminPageHeader } from '../shared/page-header';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { fdate, rs } from '../shared/admin-format';
@@ -52,7 +53,7 @@ import { fdate, rs } from '../shared/admin-format';
             <td class="px-gutter-lg py-gutter-md font-body text-body-sm">{{ c.expires ? fdate(c.expires) : 'No expiry' }}</td>
             <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm font-label text-label-sm uppercase" [class]="badge(c).cls">{{ badge(c).text }}</span></td>
             <td class="px-gutter-lg py-gutter-md text-right whitespace-nowrap">
-              <button type="button" (click)="ops.toggleCoupon(c.id)" class="abtn mr-2" [class.abtn-success]="!c.active">{{ c.active ? 'Turn off' : 'Turn on' }}</button>
+              <button type="button" (click)="toggle(c)" class="abtn mr-2" [class.abtn-success]="!c.active">{{ c.active ? 'Turn off' : 'Turn on' }}</button>
               <button type="button" (click)="ask(c)" class="abtn abtn-danger">Delete</button></td>
           </tr>
         }
@@ -63,13 +64,18 @@ import { fdate, rs } from '../shared/admin-format';
 <app-confirm-dialog [(open)]="dlg" title="Delete coupon?" [message]="'Delete ' + target()?.code + '? This cannot be undone.'" confirmLabel="Delete" [danger]="true" (confirmed)="remove()" />`,
 })
 export class AdminCoupons {
-  ops = inject(AdminOps);
+  ops = inject(AdminCouponsApi);
   rs = rs; fdate = fdate;
   inp = 'w-full h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md';
   lbl = 'font-label text-label-sm uppercase text-light-on-surface-variant block mb-1';
   code = signal(''); type = signal<'percent' | 'fixed'>('percent'); value = signal(10); minOrder = signal(0);
   maxDiscount = signal(0); limit = signal(0); expires = signal('');
   notice = signal(''); isError = signal(false);
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.ops.load().then(() => { if (this.ops.error()) { this.isError.set(true); this.notice.set(this.ops.error()); } });
+    }
+  }
   dlg = signal(false); target = signal<Coupon | null>(null);
 
   badge(c: Coupon) {
@@ -77,15 +83,19 @@ export class AdminCoupons {
     if (c.limit && c.used >= c.limit) return { text: 'Used up', cls: 'bg-light-surface-container text-light-on-surface-variant' };
     return c.active ? { text: 'Active', cls: 'bg-success/20 text-success' } : { text: 'Off', cls: 'bg-error/15 text-error' };
   }
-  add() {
-    const err = this.ops.addCoupon({ code: this.code(), type: this.type(), value: this.value(), minOrder: this.minOrder(),
+  async add() {
+    const err = await this.ops.addCoupon({ code: this.code(), type: this.type(), value: this.value(), minOrder: this.minOrder(),
       maxDiscount: this.type() === 'percent' ? this.maxDiscount() : 0, limit: this.limit(), expires: this.expires() });
     this.isError.set(!!err); this.notice.set(err ?? 'Coupon created.');
     if (!err) { this.code.set(''); this.value.set(10); this.minOrder.set(0); this.maxDiscount.set(0); this.limit.set(0); this.expires.set(''); }
   }
   ask(c: Coupon) { this.target.set(c); this.dlg.set(true); }
-  remove() {
+  async toggle(c: Coupon) {
+    const err = await this.ops.toggleCoupon(c.id);
+    if (err) { this.isError.set(true); this.notice.set(err); }
+  }
+  async remove() {
     const c = this.target(); if (!c) return;
-    const err = this.ops.removeCoupon(c.id); this.isError.set(!!err); this.notice.set(err ?? 'Coupon deleted.');
+    const err = await this.ops.removeCoupon(c.id); this.isError.set(!!err); this.notice.set(err ?? 'Coupon deleted.');
   }
 }

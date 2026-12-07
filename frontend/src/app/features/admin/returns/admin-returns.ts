@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AdminAfterSales, AdminReturn, RETURN_WINDOW_DAYS } from '../../../core/services/admin-aftersales';
 import { AdminPageHeader } from '../shared/page-header';
@@ -27,7 +28,7 @@ import { fdate } from '../shared/admin-format';
           <span class="ml-gutter-sm px-2 py-0.5 rounded-sm bg-light-secondary-container font-label text-label-sm uppercase">{{ r.type }}</span>
           <p class="font-body text-body-sm text-light-on-surface-variant mt-1">{{ r.customer }} &middot; {{ r.phone }}</p>
         </div>
-        <div class="text-right font-body text-body-sm text-light-on-surface-variant">Delivered {{ fdate(r.deliveredAt) }}<br>Requested {{ fdate(r.requestedAt) }}</div>
+        <div class="text-right font-body text-body-sm text-light-on-surface-variant">Delivered {{ r.deliveredAt ? fdate(r.deliveredAt) : '-' }}<br>Requested {{ fdate(r.requestedAt) }}</div>
       </div>
       <p class="font-label text-label-md mt-gutter-md">{{ r.reason }}</p>
       @if (r.customerNote) { <p class="font-body text-body-sm text-light-on-surface-variant">"{{ r.customerNote }}"</p> }
@@ -54,8 +55,8 @@ import { fdate } from '../shared/admin-format';
         <p class="mt-gutter-md font-body text-body-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Admin note:</span> {{ r.adminNote }}</p>
         @if (r.status === 'approved') {
           <div class="flex gap-gutter-sm mt-gutter-md">
-            <button type="button" (click)="svc.completeReturn(r.id, 'refunded')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark refunded</button>
-            <button type="button" (click)="svc.completeReturn(r.id, 'exchanged')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark exchanged</button>
+            <button type="button" (click)="complete(r, 'refunded')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark refunded</button>
+            <button type="button" (click)="complete(r, 'exchanged')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark exchanged</button>
           </div>
         }
         @if (r.status === 'completed') { <p class="mt-gutter-sm font-label text-label-md text-success uppercase">{{ r.outcome }}</p> }
@@ -77,13 +78,22 @@ export class AdminReturns {
   notes = signal<Record<number, string>>({}); checks = signal<Record<number, boolean>>({});
   notice = signal(''); isError = signal(false);
 
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.svc.load().then(() => { if (this.svc.error()) { this.isError.set(true); this.notice.set(this.svc.error()); } });
+    }
+  }
   list = computed(() => this.svc.returns().filter(r => r.status === this.tab()));
+  async complete(r: AdminReturn, outcome: 'refunded' | 'exchanged') {
+    const err = await this.svc.completeReturn(r.id, outcome);
+    this.isError.set(!!err); this.notice.set(err ?? 'Request marked ' + outcome + '.');
+  }
   setNote(id: number, v: string) { this.notes.update(m => ({ ...m, [id]: v })); }
   setCheck(id: number, v: boolean) { this.checks.update(m => ({ ...m, [id]: v })); }
 
-  decide(r: AdminReturn, status: 'approved' | 'rejected') {
+  async decide(r: AdminReturn, status: 'approved' | 'rejected') {
     if (status === 'approved' && !this.checks()[r.id]) { this.isError.set(true); this.notice.set('Confirm the fabric is uncut and unopened before approving.'); return; }
-    const err = this.svc.decideReturn(r.id, status, this.notes()[r.id] ?? '');
+    const err = await this.svc.decideReturn(r.id, status, this.notes()[r.id] ?? '');
     this.isError.set(!!err);
     this.notice.set(err ?? (status === 'approved' ? 'Request approved.' : 'Request rejected.'));
   }
