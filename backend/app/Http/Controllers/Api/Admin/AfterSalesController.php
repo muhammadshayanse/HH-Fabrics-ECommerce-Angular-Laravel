@@ -24,7 +24,7 @@ class AfterSalesController extends Controller
         $x->loadMissing('order:id,order_number,customer_name,customer_phone,delivered_at');
         $o = $x->order;
         $days = ($o?->delivered_at && $x->created_at) ? (int) floor((float) $o->delivered_at->diffInDays($x->created_at)) : null;
-        $window = (int) config('shop.return_window_days', 7);
+        $window = (int) \App\Support\Shop::returnWindow();
 
         return [
             'id' => $x->id, 'orderId' => $o?->order_number, 'customer' => $o?->customer_name, 'phone' => $o?->customer_phone,

@@ -16,8 +16,8 @@ class OrderService
     public function deliveryFee(int $subtotal, string $method): int
     {
         if ($subtotal <= 0) return 0;
-        if ($method === 'express') return config('shop.fees.express');
-        return $subtotal >= config('shop.free_delivery_above') ? 0 : config('shop.fees.standard');
+        if ($method === 'express') return \App\Support\Shop::expressFee($subtotal);
+        return \App\Support\Shop::standardFee($subtotal);
     }
 
     /** Cart lines ka subtotal, server ki apni qeemat se (client ki nahi). */

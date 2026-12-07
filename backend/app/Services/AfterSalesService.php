@@ -16,7 +16,7 @@ class AfterSalesService
 
     public function returnWindowDays(): int
     {
-        return (int) config('shop.return_window_days', 7);
+        return (int) \App\Support\Shop::returnWindow();
     }
 
     /** Return / exchange: delivered order, 7 din ke andar, uncut fabric, ek waqt mein ek hi open request. */

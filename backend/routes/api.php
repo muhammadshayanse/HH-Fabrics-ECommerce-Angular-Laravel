@@ -160,6 +160,14 @@ Route::prefix('v1')->group(function () {
         Route::patch('wholesale/{id}', [\App\Http\Controllers\Api\Admin\InboxController::class, 'updateWholesale']);
         Route::get('messages', [\App\Http\Controllers\Api\Admin\InboxController::class, 'messages']);
         Route::patch('messages/{kind}/{id}', [\App\Http\Controllers\Api\Admin\InboxController::class, 'updateMessage']);
+
+        // ---- settings, roles CRUD, activity logs (B9 slice 5b-3) ----
+        Route::get('settings', [\App\Http\Controllers\Api\Admin\SettingsController::class, 'show']);
+        Route::put('settings', [\App\Http\Controllers\Api\Admin\SettingsController::class, 'update']);
+        Route::post('roles', [\App\Http\Controllers\Api\Admin\RoleController::class, 'store']);
+        Route::put('roles/{name}', [\App\Http\Controllers\Api\Admin\RoleController::class, 'update']);
+        Route::delete('roles/{name}', [\App\Http\Controllers\Api\Admin\RoleController::class, 'destroy']);
+        Route::get('activity-logs', [\App\Http\Controllers\Api\Admin\ActivityController::class, 'index']);
     });
 
     // Public forms (rate limited)
