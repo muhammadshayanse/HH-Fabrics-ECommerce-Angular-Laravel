@@ -12,21 +12,21 @@ Source plan: HH_Fabrics_Complete_Project_Plan_V2.pdf
 - Courier tracking manual initially.
 
 ## 2. Current status (Dec 7, 2026)
-- Frontend: DONE (52 templates, mock data stage; API integration pending).
+- Frontend: DONE (52 templates). Admin pages + checkout quote live API par; customer side ka integration check baqi.
 - Backend: 50% se zyada done. Exact status neeche checklist mein update karo.
 
 ### Backend phase checklist
-- [ ] B0 Environment setup (PHP, Composer, Laravel, MySQL, .env)
-- [ ] B1 ERD, migrations, constraints, indexes, factories, seeders
-- [ ] B2 Auth, roles/permissions, profile, addresses
-- [ ] B3 Catalog (categories, products, variants, images, search, filters, SEO)
-- [ ] B4 Inventory (warehouses, stock ledger, reservations, low-stock alerts)
-- [ ] B5 Cart, server-side pricing, coupons, delivery quote, checkout
-- [ ] B6 Orders, status history, cancellation, invoice data
-- [ ] B7 Payment proof workflow, manual verification, COD
-- [ ] B8 Shipping/tracking, returns, exchanges, reviews
-- [ ] B9 Admin APIs, dashboard, exports, reports, expenses, audit logs
-- [ ] B10 Email/WhatsApp, queues, rate limits, feature tests, API docs
+- [x] B0 Environment setup (PHP, Composer, Laravel, MySQL, .env)
+- [x] B1 ERD, migrations, constraints, indexes, factories, seeders
+- [x] B2 Auth, roles/permissions, profile, addresses
+- [x] B3 Catalog (categories, products, variants, images, search, filters, SEO)
+- [x] B4 Inventory (warehouses, stock ledger, reservations, low-stock alerts)
+- [x] B5 Cart, server-side pricing, coupons, delivery quote, checkout
+- [x] B6 Orders, status history, cancellation, invoice data
+- [x] B7 Payment proof workflow, manual verification, COD
+- [x] B8 Shipping/tracking, returns, exchanges, reviews
+- [x] B9 Admin APIs, dashboard, exports, reports, expenses, audit logs
+- [~] B10 (done: emails, rate limits, backup, preflight, token expiry; baqi: WhatsApp, API_SPEC) - Email/WhatsApp, queues, rate limits, feature tests, API docs
 
 ## 3. Remaining work (in order)
 1. Backend ke baqi B-phases complete karna.
@@ -60,3 +60,4 @@ Source plan: HH_Fabrics_Complete_Project_Plan_V2.pdf
 - User Roman Urdu mein baat karta hai; usi mein jawab do.
 - Sara kaam Windows PowerShell par hai: commands PowerShell syntax mein do (`&&` ki jagah `;`, `Remove-Item -Recurse -Force`, `Copy-Item`, `$env:VAR=`, `New-Item`). Paths Windows style.
 - User chahta hai PDF/files na bhejein; commands aur text chat mein do.
+
