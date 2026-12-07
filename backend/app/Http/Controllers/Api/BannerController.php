@@ -23,6 +23,8 @@ class BannerController extends Controller
                 ? (str_starts_with($b->image_path, 'http') ? $b->image_path : asset('storage/' . ltrim($b->image_path, '/')))
                 : '',
             'link' => $b->link_url ?? '',
+            'cta' => $b->cta ?? '',
+            'imageAlt' => $b->image_alt ?? '',
             'placement' => $b->placement,
         ])->values();
     }

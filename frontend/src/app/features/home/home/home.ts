@@ -1,14 +1,15 @@
-import { Component, computed, inject } from '@angular/core';
-import { AdminOps } from '../../../core/services/admin-ops';
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
-import { CatalogService } from '../../../core/services/catalog';
+import { API, CatalogService } from '../../../core/services/catalog';
 import { NAV_COLORS, SITE } from '../../../core/config/site';
 import { Category, Product } from '../../../core/models/catalog';
 import { ProductCard } from '../../../shared/components/product-card/product-card';
 import { Skeleton } from '../../../shared/components/skeleton/skeleton';
 
+interface PublicBanner { id: number; title: string; subtitle: string; image: string; link: string; cta?: string; imageAlt?: string; }
 type Load<T> = { state: 'loading' | 'ok' | 'error'; data: T };
 
 @Component({
@@ -20,9 +21,13 @@ export class Home {
   private catalog = inject(CatalogService);
   site = SITE;
   colors = NAV_COLORS;
-  private ops = inject(AdminOps);
+  private http = inject(HttpClient);
   /** Pehla visible hero banner jis ki image set ho (Admin: Banners & homepage). */
-  heroBanner = computed(() => this.ops.banners().find(b => b.slot === 'hero' && b.active && !!b.image));
+  heroBanner = toSignal(
+    this.http.get<PublicBanner[]>(`${API.base}/banners`, { params: { placement: 'home_hero' } }).pipe(
+      map(l => l.find(b => !!b.image) ?? null),
+      catchError(() => of(null))),
+    { initialValue: null as PublicBanner | null });
   wa = 'https://wa.me/' + SITE.whatsappNumber + '?text=' + encodeURIComponent('Hello HH fabrics, I need help choosing a fabric.');
 
   categories = toSignal(

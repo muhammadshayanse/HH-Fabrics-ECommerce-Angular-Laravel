@@ -1,4 +1,8 @@
-﻿import { Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { API } from '../../../core/services/catalog';
+import { apiError } from '../../../core/services/admin-orders';
 import { SITE } from '../../../core/config/site';
 import { ToastService } from '../../../core/services/toast';
 
@@ -22,11 +26,21 @@ import { ToastService } from '../../../core/services/toast';
 })
 export class Wholesale {
   private toast = inject(ToastService);
+  private http = inject(HttpClient);
+  private busy = false;
   wa = 'https://wa.me/' + SITE.whatsappNumber;
-  submit(e: Event, f: HTMLFormElement) {
+  async submit(e: Event, f: HTMLFormElement) {
     e.preventDefault();
-    if (!f.reportValidity()) return;
-    this.toast.success('Enquiry noted. It will be delivered once our store is live.');
-    f.reset();
+    if (this.busy || !f.reportValidity()) return;
+    const v = Object.fromEntries(new FormData(f).entries()) as Record<string, string>;
+    const body: Record<string, string> = {};
+    for (const k of Object.keys(v)) { const s = String(v[k]).trim(); if (s) body[k] = s; }
+    this.busy = true;
+    try {
+      const r = await firstValueFrom(this.http.post<{ message: string }>(`${API.base}/wholesale`, body));
+      this.toast.success(r.message);
+      f.reset();
+    } catch (err) { this.toast.error(apiError(err)); }
+    finally { this.busy = false; }
   }
 }
