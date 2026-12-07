@@ -32,13 +32,13 @@ Route::prefix('v1')->group(function () {
 
     // Orders (guest ya login) + tracking
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
-    Route::get('track-order', TrackingController::class)->middleware('throttle:10,1');
+    Route::get('track-order', TrackingController::class)->middleware('throttle:tracking');
 
     // Auth
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::post('admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1');
-    Route::post('forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:admin-login');
+    Route::post('forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:forgot');
     Route::post('reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
@@ -71,7 +71,7 @@ Route::prefix('v1')->group(function () {
     Route::post('orders/{no}/payment-proof', [\App\Http\Controllers\Api\PaymentProofController::class, 'store'])->middleware('throttle:10,1');
 
     // Staff: payment verification (token "admin" + permission payments.verify)
-    Route::prefix('admin')->middleware(['auth:sanctum', \App\Http\Middleware\EnsureAdminToken::class])->group(function () {
+    Route::prefix('admin')->middleware(['auth:sanctum', \App\Http\Middleware\EnsureAdminToken::class, 'throttle:240,1'])->group(function () {
         Route::get('payments', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'index']);
         Route::get('payments/{payment}/proofs/{proof}', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'proof']);
         Route::post('payments/{payment}/verify', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'verify']);
@@ -116,7 +116,7 @@ Route::prefix('v1')->group(function () {
             Route::post('products/{id}/variants', 'store');
             Route::put('variants/{id}', 'update');
             Route::delete('variants/{id}', 'destroy');
-            Route::post('variants/{id}/images', 'upload');
+            Route::post('variants/{id}/images', 'upload')->middleware('throttle:30,1');
             Route::post('variants/{id}/images/order', 'reorder');
             Route::delete('images/{id}', 'destroyImage');
         });
@@ -149,8 +149,8 @@ Route::prefix('v1')->group(function () {
 
         // ---- banners, pages, wholesale, messages (B9 slice 5b-2) ----
         Route::get('banners', [\App\Http\Controllers\Api\Admin\ContentController::class, 'banners']);
-        Route::post('banners', [\App\Http\Controllers\Api\Admin\ContentController::class, 'storeBanner']);
-        Route::post('banners/{id}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'updateBanner']);
+        Route::post('banners', [\App\Http\Controllers\Api\Admin\ContentController::class, 'storeBanner'])->middleware('throttle:30,1');
+        Route::post('banners/{id}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'updateBanner'])->middleware('throttle:30,1');
         Route::post('banners/{id}/active', [\App\Http\Controllers\Api\Admin\ContentController::class, 'setBannerActive']);
         Route::post('banners/{id}/move', [\App\Http\Controllers\Api\Admin\ContentController::class, 'moveBanner']);
         Route::delete('banners/{id}', [\App\Http\Controllers\Api\Admin\ContentController::class, 'destroyBanner']);

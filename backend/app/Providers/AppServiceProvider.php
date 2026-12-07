@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(env('FRONTEND_URL', 'http://localhost:4200'), '/') . '/forgot-password?token=' . $token . '&email=' . urlencode($user->email));
         \Illuminate\Http\Resources\Json\JsonResource::withoutWrapping();
+        \App\Support\RateLimits::register();
         \App\Models\Order::observe(\App\Observers\OrderObserver::class);
         \App\Models\ReturnRequest::observe(\App\Observers\ReturnRequestObserver::class);
         \App\Models\VariantStock::observe(\App\Observers\VariantStockObserver::class);
