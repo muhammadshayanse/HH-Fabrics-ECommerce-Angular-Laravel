@@ -1,86 +1,118 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { AdminCatalog } from './admin-catalog';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { API } from './catalog';
+import { apiError } from './admin-orders';
+import { AdminAuthService } from './admin-auth';
 
 export type MoveReason = 'opening' | 'purchase' | 'return' | 'adjustment' | 'damage' | 'sale' | 'transfer_in' | 'transfer_out';
-export interface Warehouse { id: number; name: string; city: string; active: boolean; }
+export interface Warehouse { id: number; name: string; code?: string; city: string; active: boolean; stock: number; }
 export interface Movement {
   id: number; at: string; variantId: number; sku: string; product: string; color: string;
   warehouseId: number; delta: number; reason: MoveReason; note: string; by: string;
 }
-export interface StockRow { productId: number; product: string; variantId: number; sku: string; color: string; hex: string; stock: number; }
+export interface StockRow {
+  productId: number; product: string; variantId: number; sku: string; color: string; hex: string;
+  active: boolean; stock: number; byWarehouse: Record<string, number>; status: 'out' | 'low' | 'ok';
+}
 
 export const REASON_LABEL: Record<MoveReason, string> = {
   opening: 'Opening stock', purchase: 'Purchase received', return: 'Customer return', adjustment: 'Manual adjustment',
   damage: 'Damaged / lost', sale: 'Sale', transfer_in: 'Transfer in', transfer_out: 'Transfer out',
 };
 
+// Inventory aur warehouses: asli backend API (admin token interceptor se lagta hai).
 @Injectable({ providedIn: 'root' })
 export class AdminInventory {
-  private cat = inject(AdminCatalog);
-  private nid = 0;
+  private http = inject(HttpClient);
+  private auth = inject(AdminAuthService);
+  private seq = { rows: 0, wh: 0, mv: 0 };
 
-  warehouses = signal<Warehouse[]>([
-    { id: 1, name: 'Main Shop', city: 'Karachi', active: true },
-    { id: 2, name: 'Godown', city: 'Karachi', active: true },
-  ]);
+  loading = signal(false);
+  error = signal('');
+  low = signal(5);
+  rows = signal<StockRow[]>([]);
+  warehouses = signal<Warehouse[]>([]);
+  movements = signal<Movement[]>([]);
 
-  movements = signal<Movement[]>(this.seed());
+  get canAdjust() { return this.auth.can('inventory.adjust'); }
 
-  rows = computed<StockRow[]>(() =>
-    this.cat.products().flatMap(p => p.variants.map(v => ({ productId: p.id, product: p.name, variantId: v.id, sku: v.sku, color: v.color, hex: v.hex, stock: v.stock }))));
-
-  private seed(): Movement[] {
-    const at = '2026-11-20T10:00:00.000Z';
-    return this.cat.products().flatMap(p => p.variants.map(v => ({
-      id: ++this.nid, at, variantId: v.id, sku: v.sku, product: p.name, color: v.color,
-      warehouseId: 1, delta: v.stock, reason: 'opening' as MoveReason, note: 'Opening stock', by: 'System',
-    }))).filter(m => m.delta > 0);
+  whStock(variantId: number, warehouseId: number): number {
+    return this.rows().find(r => r.variantId === variantId)?.byWarehouse?.[String(warehouseId)] ?? 0;
   }
-
-  whStock(variantId: number, warehouseId: number) {
-    return this.movements().filter(m => m.variantId === variantId && m.warehouseId === warehouseId).reduce((s, m) => s + m.delta, 0);
-  }
-  whTotal(warehouseId: number) {
-    return this.movements().filter(m => m.warehouseId === warehouseId).reduce((s, m) => s + m.delta, 0);
+  whTotal(warehouseId: number): number {
+    return this.warehouses().find(w => w.id === warehouseId)?.stock ?? 0;
   }
   row(variantId: number) { return this.rows().find(r => r.variantId === variantId) ?? null; }
 
-  private apply(variantId: number, warehouseId: number, delta: number, reason: MoveReason, note: string, totalChange: boolean) {
-    const r = this.row(variantId)!;
-    this.movements.update(l => [{ id: ++this.nid, at: new Date().toISOString(), variantId, sku: r.sku, product: r.product, color: r.color,
-      warehouseId, delta, reason, note: note.trim(), by: 'Admin' }, ...l]);
-    if (totalChange) {
-      this.cat.products.update(ps => ps.map(p => ({ ...p, variants: p.variants.map(v => (v.id === variantId ? { ...v, stock: v.stock + delta } : v)) })));
-    }
+  async loadRows() {
+    const n = ++this.seq.rows;
+    try {
+      const r = await firstValueFrom(this.http.get<{ lowThreshold: number; rows: StockRow[] }>(`${API.base}/admin/inventory`));
+      if (n !== this.seq.rows) return;
+      this.low.set(r.lowThreshold || 5);
+      this.rows.set(r.rows.map(x => ({ ...x, byWarehouse: (x.byWarehouse ?? {}) as Record<string, number> })));
+    } catch (e) { if (n === this.seq.rows) this.error.set(apiError(e)); }
+  }
+  async loadWarehouses() {
+    const n = ++this.seq.wh;
+    try {
+      const r = await firstValueFrom(this.http.get<{ warehouses: Warehouse[] }>(`${API.base}/admin/warehouses`));
+      if (n === this.seq.wh) this.warehouses.set(r.warehouses);
+    } catch (e) { if (n === this.seq.wh) this.error.set(apiError(e)); }
+  }
+  async loadMovements() {
+    const n = ++this.seq.mv;
+    try {
+      const r = await firstValueFrom(this.http.get<{ movements: Movement[] }>(`${API.base}/admin/inventory/movements`));
+      if (n === this.seq.mv) this.movements.set(r.movements);
+    } catch (e) { if (n === this.seq.mv) this.error.set(apiError(e)); }
+  }
+  async load() {
+    this.loading.set(true); this.error.set('');
+    await Promise.all([this.loadRows(), this.loadWarehouses(), this.loadMovements()]);
+    this.loading.set(false);
   }
 
-  adjust(variantId: number, warehouseId: number, delta: number, reason: MoveReason, note: string): string | null {
-    if (!this.row(variantId)) return 'Choose a fabric and color.';
+  async adjust(variantId: number, warehouseId: number, delta: number, reason: MoveReason, note: string): Promise<string | null> {
+    if (!variantId) return 'Choose a fabric and color.';
     if (!warehouseId) return 'Choose a warehouse.';
     if (!delta) return 'Enter a quantity above zero.';
     if ((reason === 'adjustment' || reason === 'damage') && !note.trim()) return 'A note is required for adjustments and damage.';
-    if (this.whStock(variantId, warehouseId) + delta < 0) return 'Not enough stock in that warehouse.';
-    this.apply(variantId, warehouseId, delta, reason, note, true);
-    return null;
+    try {
+      await firstValueFrom(this.http.post(`${API.base}/admin/inventory/adjust`, { variantId, warehouseId, delta, reason, note: note.trim() || null }));
+      await this.load();
+      return null;
+    } catch (e) { return apiError(e); }
   }
 
-  transfer(variantId: number, from: number, to: number, qty: number, note: string): string | null {
-    if (!this.row(variantId)) return 'Choose a fabric and color.';
+  async transfer(variantId: number, from: number, to: number, qty: number, note: string): Promise<string | null> {
+    if (!variantId) return 'Choose a fabric and color.';
     if (!from || !to || from === to) return 'Choose two different warehouses.';
     if (qty <= 0) return 'Enter a quantity above zero.';
-    if (this.whStock(variantId, from) < qty) return 'Not enough stock in the source warehouse.';
-    this.apply(variantId, from, -qty, 'transfer_out', note || 'Transfer', false);
-    this.apply(variantId, to, qty, 'transfer_in', note || 'Transfer', false);
-    return null;
+    try {
+      await firstValueFrom(this.http.post(`${API.base}/admin/inventory/transfer`,
+        { variantId, fromWarehouseId: from, toWarehouseId: to, quantity: qty, note: note.trim() || null }));
+      await this.load();
+      return null;
+    } catch (e) { return apiError(e); }
   }
 
-  addWarehouse(name: string, city: string) {
-    this.warehouses.update(l => [...l, { id: Math.max(0, ...l.map(w => w.id)) + 1, name: name.trim(), city: city.trim(), active: true }]);
+  async addWarehouse(name: string, city: string): Promise<string | null> {
+    try {
+      await firstValueFrom(this.http.post(`${API.base}/admin/warehouses`, { name: name.trim(), city: city.trim() || null }));
+      await this.loadWarehouses();
+      return null;
+    } catch (e) { return apiError(e); }
   }
-  toggleWarehouse(id: number): string | null {
+
+  async toggleWarehouse(id: number): Promise<string | null> {
     const w = this.warehouses().find(x => x.id === id);
-    if (w?.active && this.whTotal(id) > 0) return 'Move its stock to another warehouse before deactivating.';
-    this.warehouses.update(l => l.map(x => (x.id === id ? { ...x, active: !x.active } : x)));
-    return null;
+    if (!w) return 'Warehouse not found.';
+    try {
+      await firstValueFrom(this.http.post(`${API.base}/admin/warehouses/${id}/active`, { active: !w.active }));
+      await this.loadWarehouses();
+      return null;
+    } catch (e) { return apiError(e); }
   }
 }

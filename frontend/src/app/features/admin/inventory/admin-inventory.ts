@@ -1,8 +1,9 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminInventory, MoveReason, REASON_LABEL } from '../../../core/services/admin-inventory';
-import { LOW_STOCK } from '../../../core/services/admin-catalog';
+import { AdminAuthService } from '../../../core/services/admin-auth';
 import { AdminPageHeader } from '../shared/page-header';
 import { AdminTab, AdminTabs } from '../shared/admin-tabs';
 import { fdatetime } from '../shared/admin-format';
@@ -22,6 +23,7 @@ const OUT_REASONS: MoveReason[] = ['damage', 'adjustment', 'sale'];
     <span>{{ notice() }}</span><button type="button" aria-label="Dismiss" (click)="notice.set('')"><span class="material-symbols-outlined text-[18px]">close</span></button>
   </div>
 }
+@if (inv.error()) { <div class="mb-gutter-lg p-gutter-md rounded-sm bg-error/10 text-error font-body text-body-sm">{{ inv.error() }}</div> }
 <app-admin-tabs [tabs]="tabs" [(value)]="tab" />
 
 @switch (tab()) {
@@ -76,11 +78,11 @@ const OUT_REASONS: MoveReason[] = ['damage', 'adjustment', 'sale'];
           </select></div>
         <div><label [class]="lbl">Note</label>
           <input type="text" [value]="note()" (input)="note.set($any($event.target).value)" placeholder="Required for adjustment and damage" [class]="inp + ' w-full'"></div>
-        <button type="button" (click)="doAdjust()" class="h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Save adjustment</button>
+        <button type="button" (click)="doAdjust()" [disabled]="!canAdjust" class="h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Save adjustment</button>
       </section>
 
       <section class="lg:col-span-2 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
-        <h2 class="font-headline text-title-lg p-gutter-lg border-b border-light-outline-variant">Stock ledger <span class="font-body text-body-sm text-light-on-surface-variant">(latest 20)</span></h2>
+        <h2 class="font-headline text-title-lg p-gutter-lg border-b border-light-outline-variant">Stock ledger <span class="font-body text-body-sm text-light-on-surface-variant">(latest 30)</span></h2>
         <div class="overflow-x-auto admin-scroll"><table class="w-full min-w-[620px] text-left">
           <thead><tr class="font-label text-label-sm uppercase text-light-on-surface-variant">
             <th class="px-gutter-lg py-gutter-sm">When</th><th class="px-gutter-lg py-gutter-sm">Item</th><th class="px-gutter-lg py-gutter-sm">Reason</th>
@@ -125,12 +127,12 @@ const OUT_REASONS: MoveReason[] = ['damage', 'adjustment', 'sale'];
         <div class="flex flex-wrap gap-gutter-sm p-gutter-lg border-b border-light-outline-variant">
           <input type="text" placeholder="Name" [value]="whNameIn()" (input)="whNameIn.set($any($event.target).value)" [class]="inp + ' flex-1 min-w-[140px]'">
           <input type="text" placeholder="City" [value]="whCity()" (input)="whCity.set($any($event.target).value)" [class]="inp + ' flex-1 min-w-[120px]'">
-          <button type="button" (click)="addWh()" class="px-gutter-lg h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Add</button>
+          <button type="button" (click)="addWh()" [disabled]="!canAdjust" class="px-gutter-lg h-11 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">Add</button>
         </div>
         @for (w of inv.warehouses(); track w.id) {
           <div class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-light-outline-variant last:border-0">
             <span><span class="font-label text-label-md block">{{ w.name }}</span><span class="font-body text-body-sm text-light-on-surface-variant">{{ w.city }} &middot; {{ inv.whTotal(w.id) }} suits</span></span>
-            <button type="button" (click)="toggleWh(w.id)" class="abtn" [class.abtn-success]="!w.active">{{ w.active ? 'Deactivate' : 'Activate' }}</button>
+            <button type="button" (click)="toggleWh(w.id)" [disabled]="!canAdjust" class="abtn" [class.abtn-success]="!w.active">{{ w.active ? 'Deactivate' : 'Activate' }}</button>
           </div>
         }
       </section>
@@ -152,7 +154,7 @@ const OUT_REASONS: MoveReason[] = ['damage', 'adjustment', 'sale'];
         </div>
         <div><label [class]="lbl">Quantity (suits)</label>
           <input type="number" min="1" [value]="trQty()" (input)="trQty.set(+$any($event.target).value || 0)" [class]="inp + ' w-full'"></div>
-        <button type="button" (click)="doTransfer()" class="h-11 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Transfer</button>
+        <button type="button" (click)="doTransfer()" [disabled]="!canAdjust" class="h-11 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Transfer</button>
       </section>
     </div>
   }
@@ -162,7 +164,10 @@ export class AdminInventoryPage {
   inv = inject(AdminInventory);
   private router = inject(Router);
   private qp = toSignal(inject(ActivatedRoute).queryParamMap);
-  fdatetime = fdatetime; label = REASON_LABEL; low = LOW_STOCK;
+  fdatetime = fdatetime; label = REASON_LABEL;
+  private auth = inject(AdminAuthService);
+  get canAdjust() { return this.auth.can('inventory.adjust'); }
+  get low() { return this.inv.low(); }
   inp = 'h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md';
   lbl = 'font-label text-label-sm uppercase text-light-on-surface-variant block mb-1';
   tabs: AdminTab[] = [
@@ -172,14 +177,14 @@ export class AdminInventoryPage {
 
   tab = signal('overview'); q = signal('');
   notice = signal(''); isError = signal(false);
-  adjVariant = signal(0); adjWh = signal(1); dir = signal<'in' | 'out'>('in'); qty = signal(1); reason = signal<MoveReason>('purchase'); note = signal('');
+  adjVariant = signal(0); adjWh = signal(0); dir = signal<'in' | 'out'>('in'); qty = signal(1); reason = signal<MoveReason>('purchase'); note = signal('');
   trVariant = signal(0); trFrom = signal(0); trTo = signal(0); trQty = signal(1);
   whNameIn = signal(''); whCity = signal('');
 
   activeWh = computed(() => this.inv.warehouses().filter(w => w.active));
   reasons = computed(() => (this.dir() === 'in' ? IN_REASONS : OUT_REASONS));
-  ledger = computed(() => this.inv.movements().slice(0, 20));
-  lowRows = computed(() => this.inv.rows().filter(r => r.stock <= LOW_STOCK).sort((a, b) => a.stock - b.stock));
+  ledger = computed(() => this.inv.movements());
+  lowRows = computed(() => this.inv.rows().filter(r => r.stock <= this.inv.low()).sort((a, b) => a.stock - b.stock));
   filtered = computed(() => {
     const q = this.q().trim().toLowerCase();
     return this.inv.rows().filter(r => !q || (r.product + ' ' + r.color + ' ' + r.sku).toLowerCase().includes(q));
@@ -187,6 +192,8 @@ export class AdminInventoryPage {
 
   constructor() {
     effect(() => { const v = this.qp()?.get('variant'); if (v) this.adjVariant.set(+v); });
+    effect(() => { if (!this.adjWh()) { const w = this.activeWh()[0]; if (w) this.adjWh.set(w.id); } });
+    if (isPlatformBrowser(inject(PLATFORM_ID))) { this.inv.load(); }
   }
 
   whName(id: number) { return this.inv.warehouses().find(w => w.id === id)?.name ?? '-'; }
@@ -195,20 +202,21 @@ export class AdminInventoryPage {
   setDir(d: string) { this.dir.set(d as 'in' | 'out'); this.reason.set(this.reasons()[0]); }
   restock(variantId: number) { this.router.navigate([], { queryParams: { tab: 'adjustments', variant: variantId } }); }
 
-  doAdjust() {
+  async doAdjust() {
     const n = Math.abs(this.qty()) * (this.dir() === 'out' ? -1 : 1);
-    const err = this.inv.adjust(this.adjVariant(), this.adjWh(), n, this.reason(), this.note());
+    const err = await this.inv.adjust(this.adjVariant(), this.adjWh(), n, this.reason(), this.note());
     this.say(err, 'Stock updated and recorded in the ledger.');
     if (!err) { this.note.set(''); this.qty.set(1); }
   }
-  doTransfer() {
-    const err = this.inv.transfer(this.trVariant(), this.trFrom(), this.trTo(), this.trQty(), '');
+  async doTransfer() {
+    const err = await this.inv.transfer(this.trVariant(), this.trFrom(), this.trTo(), this.trQty(), '');
     this.say(err, 'Stock transferred.');
   }
-  addWh() {
+  async addWh() {
     if (!this.whNameIn().trim()) { this.say('Enter a warehouse name.', ''); return; }
-    this.inv.addWarehouse(this.whNameIn(), this.whCity());
-    this.whNameIn.set(''); this.whCity.set(''); this.say(null, 'Warehouse added.');
+    const err = await this.inv.addWarehouse(this.whNameIn(), this.whCity());
+    if (!err) { this.whNameIn.set(''); this.whCity.set(''); }
+    this.say(err, 'Warehouse added.');
   }
-  toggleWh(id: number) { this.say(this.inv.toggleWarehouse(id), 'Warehouse updated.'); }
+  async toggleWh(id: number) { this.say(await this.inv.toggleWarehouse(id), 'Warehouse updated.'); }
 }
