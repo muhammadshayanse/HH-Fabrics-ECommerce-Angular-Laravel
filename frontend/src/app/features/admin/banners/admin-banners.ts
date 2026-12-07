@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { AdminOps, Banner } from '../../../core/services/admin-ops';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AdminContentApi, Banner } from '../../../core/services/admin-content-api';
 import { AdminPageHeader } from '../shared/page-header';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 
@@ -37,19 +38,18 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
         }
         <div class="flex gap-gutter-sm">
           <button type="button" class="abtn" (click)="file.click()"><span class="material-symbols-outlined">upload</span>{{ image() ? 'Replace image' : 'Upload image' }}</button>
-          @if (image()) { <button type="button" class="abtn abtn-danger" (click)="image.set('')">Remove</button> }
+          @if (image()) { <button type="button" class="abtn abtn-danger" (click)="clearImage()">Remove</button> }
         </div>
         <input #file type="file" accept="image/jpeg,image/png,image/webp" class="hidden" (change)="onFile($event)">
-        <input type="text" [value]="image().startsWith('data:') ? '' : image()" (input)="image.set($any($event.target).value)"
-          placeholder="Or paste an image link (https://...)" aria-label="Image link" [class]="inp">
+
         <input type="text" [value]="imageAlt()" (input)="imageAlt.set($any($event.target).value)"
           placeholder="Describe the image (alt text)" aria-label="Image alt text" [class]="inp">
-        <p class="font-body text-body-sm text-light-on-surface-variant">Best size 1920 x 800 (wide). JPG, PNG or WebP, up to 5 MB. Uploads are resized automatically. While the site runs on mock data, uploads stay in this browser only.</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Best size 1920 x 800 (wide). JPG, PNG or WebP. Uploads are resized automatically and must be under 2 MB after resizing.</p>
       </div>
     }
 
     <div class="flex gap-gutter-sm">
-      <button type="button" (click)="save()" class="abtn abtn-primary h-11 flex-1">{{ editId() ? 'Save changes' : 'Add banner' }}</button>
+      <button type="button" (click)="save()" [disabled]="busy()" class="abtn abtn-primary h-11 flex-1">{{ editId() ? 'Save changes' : 'Add banner' }}</button>
       @if (editId()) { <button type="button" (click)="reset()" class="abtn h-11">Cancel</button> }
     </div>
   </section>
@@ -58,8 +58,8 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
     @for (b of ops.banners(); track b.id; let i = $index; let last = $last) {
       <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-wrap items-center gap-gutter-md" [class.opacity-60]="!b.active">
         <div class="flex flex-col">
-          <button type="button" aria-label="Move up" [disabled]="i === 0" (click)="ops.moveBanner(b.id, -1)" class="disabled:opacity-30"><span class="material-symbols-outlined">keyboard_arrow_up</span></button>
-          <button type="button" aria-label="Move down" [disabled]="last" (click)="ops.moveBanner(b.id, 1)" class="disabled:opacity-30"><span class="material-symbols-outlined">keyboard_arrow_down</span></button>
+          <button type="button" aria-label="Move up" [disabled]="i === 0" (click)="move(b, -1)" class="disabled:opacity-30"><span class="material-symbols-outlined">keyboard_arrow_up</span></button>
+          <button type="button" aria-label="Move down" [disabled]="last" (click)="move(b, 1)" class="disabled:opacity-30"><span class="material-symbols-outlined">keyboard_arrow_down</span></button>
         </div>
         @if (b.image) { <img [src]="b.image" [alt]="b.imageAlt || ''" class="w-24 h-14 object-cover rounded-sm border border-light-outline-variant shrink-0"> }
         <div class="flex-1 min-w-[180px]">
@@ -69,7 +69,7 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
             <span class="ml-gutter-sm font-body text-body-sm text-light-on-surface-variant">{{ b.link || 'No link' }}</span></span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" (click)="ops.toggleBanner(b.id)" class="abtn" [class.abtn-success]="!b.active">{{ b.active ? 'Hide' : 'Show' }}</button>
+          <button type="button" (click)="toggle(b)" class="abtn" [class.abtn-success]="!b.active">{{ b.active ? 'Hide' : 'Show' }}</button>
           <button type="button" (click)="edit(b)" class="abtn"><span class="material-symbols-outlined">edit</span>Edit</button>
           <button type="button" (click)="ask(b)" class="abtn abtn-danger">Delete</button>
         </div>
@@ -81,25 +81,34 @@ import { ConfirmDialog } from '../shared/confirm-dialog';
 <app-confirm-dialog [(open)]="dlg" title="Delete banner?" [message]="'Delete ' + target()?.title + '?'" confirmLabel="Delete" [danger]="true" (confirmed)="remove()" />`,
 })
 export class AdminBanners {
-  ops = inject(AdminOps);
+  ops = inject(AdminContentApi);
   inp = 'w-full h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md';
   lbl = 'font-label text-label-sm uppercase text-light-on-surface-variant block mb-1';
   title = signal(''); subtitle = signal(''); cta = signal(''); link = signal(''); slot = signal<'hero' | 'strip'>('hero');
   image = signal(''); imageAlt = signal('');
+  private file: Blob | null = null;
+  private removeImg = false;
   editId = signal<number | null>(null);
-  notice = signal(''); isError = signal(false);
+  notice = signal(''); isError = signal(false); busy = signal(false);
   dlg = signal(false); target = signal<Banner | null>(null);
+
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.ops.loadBanners().then(() => { if (this.ops.error()) this.say(this.ops.error(), true); });
+    }
+  }
 
   private say(msg: string, err: boolean) { this.isError.set(err); this.notice.set(msg); }
 
   reset() {
     this.editId.set(null); this.title.set(''); this.subtitle.set(''); this.cta.set(''); this.link.set(''); this.slot.set('hero');
-    this.image.set(''); this.imageAlt.set('');
+    this.image.set(''); this.imageAlt.set(''); this.file = null; this.removeImg = false;
   }
   edit(b: Banner) {
     this.editId.set(b.id); this.title.set(b.title); this.subtitle.set(b.subtitle); this.cta.set(b.cta); this.link.set(b.link); this.slot.set(b.slot);
-    this.image.set(b.image ?? ''); this.imageAlt.set(b.imageAlt ?? '');
+    this.image.set(b.image ?? ''); this.imageAlt.set(b.imageAlt ?? ''); this.file = null; this.removeImg = false;
   }
+  clearImage() { this.image.set(''); this.file = null; this.removeImg = true; }
 
   async onFile(ev: Event) {
     const el = ev.target as HTMLInputElement;
@@ -107,9 +116,12 @@ export class AdminBanners {
     el.value = '';
     if (!f) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { this.say('Only JPG, PNG or WebP images are allowed.', true); return; }
-    if (f.size > 5 * 1024 * 1024) { this.say('This image is larger than 5 MB. Choose a smaller one.', true); return; }
+    if (f.size > 8 * 1024 * 1024) { this.say('This image is too large. Choose a smaller one.', true); return; }
     try {
-      this.image.set(await this.shrink(f));
+      const dataUrl = await this.shrink(f);
+      const blob = await (await fetch(dataUrl)).blob();
+      if (blob.size > 2 * 1024 * 1024) { this.say('Even after resizing this image is above 2 MB. Choose a simpler or smaller image.', true); return; }
+      this.file = blob; this.removeImg = false; this.image.set(dataUrl);
       this.say('Image ready. Press Save to apply it.', false);
     } catch { this.say('Could not read this image. Try another file.', true); }
   }
@@ -133,18 +145,24 @@ export class AdminBanners {
     });
   }
 
-  save() {
-    const img = this.slot() === 'hero' ? this.image().trim() : '';
-    if (img && !/^(\/(?!\/)|https:\/\/|data:image\/(png|jpeg|webp);base64,)/.test(img)) {
-      this.say('Image link must start with https:// (or / for a file on this site).', true); return;
-    }
-    const err = this.ops.saveBanner({
+  async save() {
+    if (this.busy()) return;
+    this.busy.set(true);
+    const hero = this.slot() === 'hero';
+    const err = await this.ops.saveBanner({
       title: this.title(), subtitle: this.subtitle(), cta: this.cta(), link: this.link(), slot: this.slot(),
-      image: img, imageAlt: img ? this.imageAlt().trim() : '',
-    }, this.editId());
+      imageAlt: hero ? this.imageAlt() : '',
+    }, this.editId(), hero ? this.file : null, hero ? this.removeImg : true);
+    this.busy.set(false);
     this.say(err ?? 'Banner saved.', !!err);
     if (!err) this.reset();
   }
+  async toggle(b: Banner) { const err = await this.ops.toggleBanner(b.id); if (err) this.say(err, true); }
+  async move(b: Banner, dir: -1 | 1) { const err = await this.ops.moveBanner(b.id, dir); if (err) this.say(err, true); }
   ask(b: Banner) { this.target.set(b); this.dlg.set(true); }
-  remove() { const b = this.target(); if (b) { this.ops.removeBanner(b.id); this.say('Banner deleted.', false); } }
+  async remove() {
+    const b = this.target(); if (!b) return;
+    const err = await this.ops.removeBanner(b.id);
+    this.say(err ?? 'Banner deleted.', !!err);
+  }
 }

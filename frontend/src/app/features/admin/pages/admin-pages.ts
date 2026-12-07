@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { AdminOps } from '../../../core/services/admin-ops';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AdminContentApi } from '../../../core/services/admin-content-api';
 import { AdminPageHeader } from '../shared/page-header';
 import { fdate } from '../shared/admin-format';
 
@@ -41,22 +42,30 @@ import { fdate } from '../shared/admin-format';
 </div>`,
 })
 export class AdminPages {
-  ops = inject(AdminOps);
+  ops = inject(AdminContentApi);
   fdate = fdate;
   inp = 'w-full h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md';
   lbl = 'font-label text-label-sm uppercase text-light-on-surface-variant block mb-1';
   sel = signal(''); title = signal(''); body = signal(''); pub = signal(false); updated = signal('');
   notice = signal(''); isError = signal(false);
 
-  constructor() { const f = this.ops.pages()[0]; if (f) this.pick(f.slug); }
+  constructor() {
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.ops.loadPages().then(() => {
+        const f = this.ops.pages()[0]; if (f) this.pick(f.slug);
+        if (this.ops.error()) { this.isError.set(true); this.notice.set(this.ops.error()); }
+      });
+    }
+  }
 
   pick(slug: string) {
     const p = this.ops.pages().find(x => x.slug === slug); if (!p) return;
-    this.sel.set(slug); this.title.set(p.title); this.body.set(p.body); this.pub.set(p.published); this.updated.set(p.updatedAt);
+    this.sel.set(slug); this.title.set(p.title); this.body.set(p.body); this.pub.set(p.published); this.updated.set(p.updatedAt ?? '');
   }
-  save() {
+  async save() {
     if (!this.title().trim() || !this.body().trim()) { this.isError.set(true); this.notice.set('Title and content cannot be empty.'); return; }
-    this.ops.savePage(this.sel(), { title: this.title().trim(), body: this.body(), published: this.pub() });
+    const err = await this.ops.savePage(this.sel(), { title: this.title().trim(), body: this.body(), published: this.pub() });
+    if (err) { this.isError.set(true); this.notice.set(err); return; }
     this.pick(this.sel()); this.isError.set(false); this.notice.set('Page saved.');
   }
 }
