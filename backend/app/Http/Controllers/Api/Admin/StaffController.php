@@ -53,7 +53,7 @@ class StaffController extends Controller
         $d = $r->validate([
             'name' => 'required|string|min:2|max:120',
             'email' => 'required|email|max:160|unique:users,email',
-            'password' => 'required|string|min:8|max:100',
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers(), 'max:100'],
             'role' => ['required', Rule::in($this->roleNames())],
         ]);
 

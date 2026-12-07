@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(env('FRONTEND_URL', 'http://localhost:4200'), '/') . '/forgot-password?token=' . $token . '&email=' . urlencode($user->email));
+        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim((string) config('hh.frontend_url'), '/') . '/forgot-password?token=' . $token . '&email=' . urlencode($user->email));
         \Illuminate\Http\Resources\Json\JsonResource::withoutWrapping();
         \App\Support\RateLimits::register();
         \App\Models\Order::observe(\App\Observers\OrderObserver::class);

@@ -23,6 +23,7 @@ class PreflightCheck extends Command
         $this->row(config('app.env') === 'production', 'APP_ENV=production', 'abhi "' . config('app.env') . '" hai');
         $this->row(config('app.debug') === false, 'APP_DEBUG=false', 'debug on hai (errors mein secrets dikh sakte hain)');
         $this->row(str_starts_with((string) config('app.url'), 'https://'), 'APP_URL https hai', 'APP_URL=' . config('app.url'));
+        $this->row(str_starts_with((string) config('hh.frontend_url'), 'https://') && ! str_contains((string) config('hh.frontend_url'), 'localhost'), 'FRONTEND_URL asli https domain (reset links)', 'FRONTEND_URL=' . config('hh.frontend_url'));
         $this->row(! empty(config('app.key')), 'APP_KEY set hai', 'APP_KEY khali hai');
         $this->row(! in_array(config('mail.default'), ['log', 'array'], true), 'Asli mail service', 'MAIL_MAILER=' . config('mail.default') . ' (emails sirf log mein jayengi)');
         $this->row(! str_contains((string) config('mail.from.address'), 'example.com'), 'MAIL_FROM_ADDRESS asli domain ka', 'abhi ' . config('mail.from.address'));

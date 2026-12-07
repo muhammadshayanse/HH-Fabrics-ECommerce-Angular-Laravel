@@ -32,7 +32,7 @@ class AuthController extends Controller
         if (Role::where('name', 'customer')->exists()) $u->assignRole('customer');
         $u->forceFill(['last_login_at' => now()])->save();
 
-        return response()->json(['token' => $u->createToken('web', ['customer'])->plainTextToken, 'user' => $this->publicUser($u)], 201);
+        return response()->json(['token' => $u->createToken('web', ['customer'], now()->addDays((int) config('hh.customer_token_days')))->plainTextToken, 'user' => $this->publicUser($u)], 201);
     }
 
     public function login(Request $r)
@@ -47,7 +47,7 @@ class AuthController extends Controller
         }
         $u->forceFill(['last_login_at' => now()])->save();
 
-        return ['token' => $u->createToken('web', ['customer'])->plainTextToken, 'user' => $this->publicUser($u)];
+        return ['token' => $u->createToken('web', ['customer'], now()->addDays((int) config('hh.customer_token_days')))->plainTextToken, 'user' => $this->publicUser($u)];
     }
 
     public function adminLogin(Request $r)
@@ -62,7 +62,7 @@ class AuthController extends Controller
         $u->forceFill(['last_login_at' => now()])->save();
 
         return [
-            'token' => $u->createToken('admin', ['admin'])->plainTextToken,
+            'token' => $u->createToken('admin', ['admin'], now()->addHours((int) config('hh.admin_token_hours')))->plainTextToken,
             'user' => [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email,
                 'roles' => $u->getRoleNames(),

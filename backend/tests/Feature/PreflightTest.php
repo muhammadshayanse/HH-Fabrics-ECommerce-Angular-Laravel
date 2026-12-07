@@ -26,6 +26,7 @@ class PreflightTest extends TestCase
             'mail.from.address' => 'orders@hhfabrics.pk',
             'queue.default' => 'database',
             'cors.allowed_origins' => ['https://hhfabrics.pk'],
+            'hh.frontend_url' => 'https://hhfabrics.pk',
         ]);
         $this->artisan('hh:preflight')->assertExitCode(0);
     }
