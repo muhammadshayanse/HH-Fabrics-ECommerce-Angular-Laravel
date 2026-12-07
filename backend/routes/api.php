@@ -139,6 +139,13 @@ Route::prefix('v1')->group(function () {
         Route::post('coupons', [\App\Http\Controllers\Api\Admin\CouponController::class, 'store']);
         Route::post('coupons/{id}/active', [\App\Http\Controllers\Api\Admin\CouponController::class, 'setActive']);
         Route::delete('coupons/{id}', [\App\Http\Controllers\Api\Admin\CouponController::class, 'destroy']);
+
+        // ---- customers, dashboard, reports (B9 slice 5b-1) ----
+        Route::get('customers', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'index']);
+        Route::get('customers/{id}', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'show']);
+        Route::post('customers/{id}/block', [\App\Http\Controllers\Api\Admin\CustomerController::class, 'block']);
+        Route::get('dashboard', [\App\Http\Controllers\Api\Admin\InsightsController::class, 'dashboard']);
+        Route::get('reports', [\App\Http\Controllers\Api\Admin\InsightsController::class, 'reports']);
     });
 
     // Public forms (rate limited)

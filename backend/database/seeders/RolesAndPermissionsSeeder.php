@@ -19,7 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'payments.verify',
             'products.manage', 'categories.manage',
             'inventory.view', 'inventory.adjust',
-            'customers.view',
+            'customers.view', 'customers.manage',
             'returns.manage', 'reviews.moderate',
             'shipments.manage', 'coupons.manage',
             'content.manage', 'inquiries.view',
