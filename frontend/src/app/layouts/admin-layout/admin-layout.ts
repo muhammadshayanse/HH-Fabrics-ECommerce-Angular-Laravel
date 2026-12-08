@@ -9,6 +9,14 @@ import { AdminBadges } from '../../core/services/admin-badges';
 interface NavLink { badge?: string[]; label: string; link: string; query?: Record<string, string>; exact?: boolean; }
 interface NavItem { badge?: string[]; key: string; label: string; icon: string; link?: string; query?: Record<string, string>; exact?: boolean; match?: string[]; children?: NavLink[]; }
 
+const ALERTS = [
+  { k: 'orders', icon: 'receipt_long', text: 'New orders to confirm', link: '/admin/orders' },
+  { k: 'payments', icon: 'payments', text: 'Payments to verify', link: '/admin/orders' },
+  { k: 'returns', icon: 'assignment_return', text: 'Return requests pending', link: '/admin/returns' },
+  { k: 'reviews', icon: 'star', text: 'Reviews to moderate', link: '/admin/reviews' },
+  { k: 'messages', icon: 'mail', text: 'New messages', link: '/admin/messages' },
+  { k: 'leads', icon: 'storefront', text: 'New wholesale inquiries', link: '/admin/wholesale' },
+];
 @Component({
   selector: 'app-admin-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet],
@@ -83,9 +91,27 @@ interface NavItem { badge?: string[]; key: string; label: string; icon: string; 
       </div>
       <div class="flex items-center gap-gutter-md">
         <a routerLink="/" class="inline-flex items-center gap-1 px-gutter-md h-10 rounded-sm border border-light-outline-variant font-label text-label-md hover:border-light-primary"><span class="material-symbols-outlined text-[18px]">storefront</span><span class="hidden sm:inline">Store</span></a>
-        <button type="button" aria-label="Notifications" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
-          <span class="material-symbols-outlined text-[22px]">notifications</span>
-        </button>
+        <div class="relative">
+          <button type="button" aria-label="Notifications" [attr.aria-expanded]="bell()" (click)="bell.set(!bell())" class="relative w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]">notifications</span>
+            @if (total() > 0) { <span class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-error text-white font-label text-label-sm leading-none">{{ total() > 99 ? '99+' : total() }}</span> }
+          </button>
+          @if (bell()) {
+            <button type="button" aria-label="Close notifications" class="fixed inset-0 z-40 cursor-default" (click)="bell.set(false)"></button>
+            <div class="fixed left-2 right-2 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-80 z-50 bg-light-surface-container-lowest border border-light-outline-variant rounded shadow-lg">
+              <p class="px-gutter-md py-gutter-sm border-b border-light-outline-variant font-label text-label-lg">Needs your attention</p>
+              @for (a of alerts(); track a.k) {
+                <a [routerLink]="a.link" (click)="bell.set(false)" class="flex items-center gap-gutter-md px-gutter-md min-h-[52px] hover:bg-light-surface-container-low border-b border-light-outline-variant last:border-0">
+                  <span class="material-symbols-outlined text-[20px] text-light-secondary">{{ a.icon }}</span>
+                  <span class="flex-1 font-body text-body-md">{{ a.text }}</span>
+                  <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-error text-white font-label text-label-sm">{{ a.n }}</span>
+                </a>
+              } @empty {
+                <p class="px-gutter-md py-gutter-lg font-body text-body-md text-light-on-surface-variant">You are all caught up.</p>
+              }
+            </div>
+          }
+        </div>
         <div class="flex items-center gap-gutter-sm">
           <span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">{{ initials() }}</span>
           <span class="hidden sm:inline font-label text-label-md text-light-on-surface">{{ name() }}</span>
@@ -105,6 +131,9 @@ export class AdminLayout {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
+  bell = signal(false);
+  alerts() { const c = this.badges.counts(); return ALERTS.filter(a => (c[a.k] ?? 0) > 0).map(a => ({ ...a, n: c[a.k] })); }
+  total() { return this.alerts().reduce((s, a) => s + a.n, 0); }
   drawer = signal(false);
   private url = signal(this.router.url);
   private openMap = signal<Record<string, boolean>>({});
@@ -151,7 +180,7 @@ export class AdminLayout {
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       this.url.set(this.router.url);
       this.badges.refresh();
-      this.drawer.set(false);
+      this.drawer.set(false); this.bell.set(false);
     });
   }
 
