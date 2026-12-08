@@ -17,11 +17,11 @@ export class WishlistService {
     effect(() => { const id = this.uid(); untracked(() => this.init(id)); });
   }
 
-  private remote() { return this.uid() > 0 && !API.mockAuth; }
+  private remote() { return this.uid() > 0; }
 
   private init(id: number) {
     if (!this.browser) return;
-    if (id === 0 || API.mockAuth) { this.slugs.set(this.loadLocal(id)); return; }
+    if (id === 0) { this.slugs.set(this.loadLocal(0)); return; }
     const guest = this.loadLocal(0);
     this.http.post<string[]>(`${API.base}/wishlist/sync`, { slugs: guest }).subscribe({
       next: l => { this.slugs.set(l); this.saveLocal(0, []); },
