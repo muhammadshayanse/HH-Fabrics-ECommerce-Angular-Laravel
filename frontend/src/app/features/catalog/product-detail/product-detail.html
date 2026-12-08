@@ -1,4 +1,4 @@
-﻿<div class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-gutter-xl flex flex-col gap-section">
+<div class="max-w-[1440px] mx-auto w-full px-page-margin lg:px-gutter-xl py-gutter-xl flex flex-col gap-section">
   @if (vm().state === 'loading') {
     <div class="grid lg:grid-cols-2 gap-gutter-xl">
       <app-skeleton h="h-[420px]" />
@@ -89,6 +89,7 @@
               <button type="button" disabled class="w-full min-h-[48px] rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-lg cursor-not-allowed">
                 {{ cur.stockSuits > 0 ? 'Not enough stock for a double suit' : 'Out of stock' }}
               </button>
+              @if (cur.stockSuits <= 0) { <app-notify-me [variantId]="cur.id" /> }
             }
             <a [href]="waLink()" target="_blank" rel="noopener"
               class="w-full min-h-[48px] rounded-sm border border-light-primary text-light-primary font-label text-label-lg flex items-center justify-center gap-2 hover:bg-light-secondary-container transition-colors duration-150">

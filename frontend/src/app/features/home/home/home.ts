@@ -2,12 +2,14 @@ import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, firstValueFrom, map, of } from 'rxjs';
 import { API, CatalogService } from '../../../core/services/catalog';
 import { NAV_COLORS, SITE } from '../../../core/config/site';
 import { Category, Product } from '../../../core/models/catalog';
 import { ProductCard } from '../../../shared/components/product-card/product-card';
 import { Skeleton } from '../../../shared/components/skeleton/skeleton';
+import { ToastService } from '../../../core/services/toast';
+import { apiError } from '../../../core/services/admin-orders';
 
 interface PublicBanner { id: number; title: string; subtitle: string; image: string; link: string; cta?: string; imageAlt?: string; }
 type Load<T> = { state: 'loading' | 'ok' | 'error'; data: T };
@@ -22,6 +24,8 @@ export class Home {
   site = SITE;
   colors = NAV_COLORS;
   private http = inject(HttpClient);
+  private toast = inject(ToastService);
+  private joining = false;
   /** Pehla visible hero banner jis ki image set ho (Admin: Banners & homepage). */
   heroBanner = toSignal(
     this.http.get<PublicBanner[]>(`${API.base}/banners`, { params: { placement: 'home_hero' } }).pipe(
@@ -41,6 +45,19 @@ export class Home {
       map(d => ({ state: 'ok', data: d }) as Load<Product[]>),
       catchError(() => of({ state: 'error', data: [] } as Load<Product[]>))),
     { initialValue: { state: 'loading', data: [] } as Load<Product[]> });
+
+  async subscribe(e: Event, f: HTMLFormElement) {
+    e.preventDefault();
+    if (this.joining || !f.reportValidity()) return;
+    const contact = String(new FormData(f).get('contact') ?? '').trim();
+    this.joining = true;
+    try {
+      const r = await firstValueFrom(this.http.post<{ message: string }>(`${API.base}/newsletter`, { contact }));
+      this.toast.success(r.message);
+      f.reset();
+    } catch (err) { this.toast.error(apiError(err)); }
+    finally { this.joining = false; }
+  }
 
   trust = [
     { icon: 'local_shipping', title: 'Free delivery', text: 'On orders above Rs. 6,000' },

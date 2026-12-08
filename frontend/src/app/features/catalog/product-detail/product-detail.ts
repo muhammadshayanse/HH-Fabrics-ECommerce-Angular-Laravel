@@ -1,4 +1,5 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NotifyMe } from '../../../shared/components/notify-me/notify-me';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ type Tab = 'desc' | 'details' | 'care' | 'delivery';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink, Breadcrumb, ColorSwatches, EmptyState, ProductCard, QuantityStepper, Skeleton, StatusChip, RsCurrency],
+  imports: [NotifyMe, RouterLink, Breadcrumb, ColorSwatches, EmptyState, ProductCard, QuantityStepper, Skeleton, StatusChip, RsCurrency],
   templateUrl: './product-detail.html',
 })
 export class ProductDetail {
