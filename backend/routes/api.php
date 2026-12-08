@@ -64,6 +64,10 @@ Route::prefix('v1')->group(function () {
         Route::get('returns', [\App\Http\Controllers\Api\ReturnController::class, 'index']);
         Route::post('reviews', [\App\Http\Controllers\Api\ReviewController::class, 'store'])->middleware('throttle:10,1');
         Route::get('reviews/mine', [\App\Http\Controllers\Api\ReviewController::class, 'mine']);
+        Route::get('notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index'])->middleware('throttle:60,1');
+        Route::get('notifications/unread-count', [\App\Http\Controllers\Api\NotificationController::class, 'unreadCount'])->middleware('throttle:120,1');
+        Route::post('notifications/read-all', [\App\Http\Controllers\Api\NotificationController::class, 'readAll'])->middleware('throttle:30,1');
+        Route::post('notifications/{id}/read', [\App\Http\Controllers\Api\NotificationController::class, 'read'])->middleware('throttle:60,1');
     });
 
     // Coupons + payment proof (guest: order number + phone)

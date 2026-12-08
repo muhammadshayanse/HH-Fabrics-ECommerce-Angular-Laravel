@@ -14,6 +14,6 @@ class ReturnRequestObserver
 
     public function updated(ReturnRequest $r): void
     {
-        if ($r->wasChanged('status')) Notifier::returnDecided($r);
+        if ($r->wasChanged('status')) { Notifier::returnDecided($r); \App\Services\CustomerNotices::returnDecided($r); }
     }
 }

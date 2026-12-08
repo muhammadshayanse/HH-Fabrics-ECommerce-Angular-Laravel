@@ -14,7 +14,7 @@ class OrderObserver
 
     public function updated(Order $o): void
     {
-        if ($o->wasChanged('order_status')) Notifier::orderStatus($o);
+        if ($o->wasChanged('order_status')) { Notifier::orderStatus($o); \App\Services\CustomerNotices::orderStatus($o); }
         if ($o->wasChanged('payment_status')) Notifier::orderPayment($o);
     }
 }
