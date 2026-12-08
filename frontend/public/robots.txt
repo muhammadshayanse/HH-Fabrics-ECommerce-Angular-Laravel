@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-success
+Disallow: /order-failed
+Disallow: /track-order
+Disallow: /sign-in
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /search
+
+Sitemap: https://hhfabrics.pk/sitemap.xml
