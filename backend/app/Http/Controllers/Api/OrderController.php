@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Models\User;
 use App\Services\OrderService;
 use App\Support\Phone;
 use Illuminate\Http\Request;
@@ -34,8 +35,22 @@ class OrderController extends Controller
             'lines.*.qty' => 'required|integer|min:1|max:50',
         ]);
 
+        $this->refuseBlocked($d['phone'], $d['email'] ?? null);
+
         $order = $this->orders->place($d, $r->user('sanctum'));
         return (new OrderResource($order))->response()->setStatusCode(201);
+    }
+
+    /** Block kiye gaye customer ka guest order bhi nahi: phone ya email match ho to roko. */
+    private function refuseBlocked(string $phone, ?string $email): void
+    {
+        $email = $email ? mb_strtolower(trim($email)) : null;
+        $blocked = User::role('customer')->where('is_active', false)->get(['phone', 'email']);
+        foreach ($blocked as $b) {
+            $samePhone = $b->phone && Phone::normalize((string) $b->phone) === $phone;
+            $sameEmail = $email && $b->email && mb_strtolower($b->email) === $email;
+            if ($samePhone || $sameEmail) abort(403, 'We are unable to take this order. Please contact us.');
+        }
     }
 
     public function index(Request $r)

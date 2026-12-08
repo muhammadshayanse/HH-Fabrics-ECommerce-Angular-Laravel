@@ -148,6 +148,15 @@ class InventoryController extends Controller
             if ($after < 0) {
                 throw ValidationException::withMessages(['delta' => "Not enough stock in that warehouse ($before suits)."]);
             }
+            if ($delta < 0) {
+                // Checkout mein roka hua (active) stock hataya nahi ja sakta
+                $sumBefore = (int) VariantStock::where('variant_id', $vid)->sum('quantity_suits');
+                $held = (int) DB::table('stock_reservations')->where('variant_id', $vid)
+                    ->where('status', 'active')->where('expires_at', '>', now())->sum('quantity');
+                if ($sumBefore + $delta < $held) {
+                    throw ValidationException::withMessages(['delta' => $held . ' suit(s) are held for customers who are checking out. You can remove at most ' . max(0, $sumBefore - $held) . ' suit(s) right now.']);
+                }
+            }
             $row->quantity_suits = $after;
             $row->save();
             DB::table('stock_movements')->insert([

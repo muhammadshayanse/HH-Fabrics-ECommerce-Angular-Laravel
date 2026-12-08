@@ -34,6 +34,7 @@ class AfterSalesController extends Controller
             'daysAfter' => $days, 'inWindow' => $days !== null ? $days <= $window : null,
             'status' => $x->status, 'adminNote' => $x->admin_note ?? '',
             'outcome' => $x->resolution, 'decidedAt' => $x->decided_at?->toIso8601String(),
+            'restocked' => DB::table('stock_movements')->where('reference_type', 'return')->where('reference_id', $x->id)->exists(),
         ];
     }
 
@@ -73,17 +74,47 @@ class AfterSalesController extends Controller
     public function complete(Request $r, $id)
     {
         $this->need($r, 'returns.manage', 'You do not have permission to manage returns.');
-        $d = $r->validate(['outcome' => 'required|in:refunded,exchanged']);
+        $d = $r->validate(['outcome' => 'required|in:refunded,exchanged', 'restock' => 'sometimes|boolean']);
+        $restock = (bool) ($d['restock'] ?? false);
 
-        $x = DB::transaction(function () use ($id, $d) {
+        $x = DB::transaction(function () use ($id, $d, $restock, $r) {
             $x = ReturnRequest::whereKey($id)->lockForUpdate()->firstOrFail();
             if ($x->status !== 'approved') abort(422, 'Only an approved request can be completed.');
             $x->update(['status' => 'completed', 'resolution' => $d['outcome']]);
+            if ($restock) $this->restockItems($x, (int) $r->user()->id);
             return $x;
         });
 
-        Audit::log($r->user(), 'return.complete', 'return', $x->id, ['status' => 'approved'], ['status' => 'completed', 'outcome' => $d['outcome']]);
+        Audit::log($r->user(), 'return.complete', 'return', $x->id, ['status' => 'approved'], ['status' => 'completed', 'outcome' => $d['outcome'], 'restock' => $restock]);
         return $this->returnShape($x->fresh());
+    }
+
+    /** Wapas aaya kapda dobara bechne layak ho to stock mein jorho (usi warehouse mein jahan se sale hua tha). */
+    private function restockItems(ReturnRequest $x, int $userId): void
+    {
+        $x->loadMissing('items.orderItem');
+        $fallback = \App\Models\Warehouse::where('is_active', true)->orderBy('id')->value('id');
+        foreach ($x->items as $ri) {
+            $oi = $ri->orderItem;
+            if (! $oi || ! $oi->variant_id) continue;
+            $suits = (int) $ri->quantity * ($oi->length === 'double' ? 2 : 1);
+            if ($suits <= 0) continue;
+
+            $wid = DB::table('stock_movements')->where('reference_type', 'order')->where('reference_id', $x->order_id)
+                ->where('variant_id', $oi->variant_id)->where('type', 'sale')->orderBy('id')->value('warehouse_id') ?? $fallback;
+            if (! $wid) continue;
+
+            \App\Models\VariantStock::firstOrCreate(['variant_id' => $oi->variant_id, 'warehouse_id' => $wid], ['quantity_suits' => 0, 'low_stock_threshold' => 5]);
+            $row = \App\Models\VariantStock::where('variant_id', $oi->variant_id)->where('warehouse_id', $wid)->lockForUpdate()->first();
+            $row->quantity_suits = (int) $row->quantity_suits + $suits;
+            $row->save();
+            DB::table('stock_movements')->insert([
+                'variant_id' => $oi->variant_id, 'warehouse_id' => $wid, 'type' => 'return',
+                'quantity_change' => $suits, 'quantity_after' => $row->quantity_suits,
+                'reason' => 'Return #' . $x->id . ' restocked', 'reference_type' => 'return', 'reference_id' => $x->id,
+                'user_id' => $userId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
     }
 
     // ---------------- reviews ----------------
