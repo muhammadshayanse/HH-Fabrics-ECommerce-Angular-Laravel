@@ -177,7 +177,7 @@ import { fdatetime } from '../shared/admin-format';
         <th class="px-gutter-lg py-gutter-sm">Joined</th><th class="px-gutter-lg py-gutter-sm">Last sign-in</th><th class="px-gutter-lg py-gutter-sm">Status</th></tr></thead>
       <tbody>
         @for (c of api.accounts(); track c.id) {
-          <tr class="border-t border-light-outline-variant">
+          <tr (click)="openCustomer(c.id)" (keydown.enter)="openCustomer(c.id)" tabindex="0" class="border-t border-light-outline-variant cursor-pointer hover:bg-light-surface-container-low">
             <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">#{{ c.id }}</td>
             <td class="px-gutter-lg py-gutter-md font-label text-label-md">{{ c.name }}<span class="block font-body text-body-sm text-light-on-surface-variant">{{ c.email || 'No email' }} &middot; {{ c.phone }}</span></td>
             <td class="px-gutter-lg py-gutter-md font-body text-body-sm">{{ c.orders }}<span class="block text-light-on-surface-variant">Rs. {{ c.spent.toLocaleString('en-US') }}</span></td>
@@ -307,6 +307,7 @@ export class AdminUsers {
   }
 
   // activity
+  openCustomer(id: number) { this.router.navigate(['/admin/customers'], { queryParams: { id } }); }
   aq = signal('');
   private atimer: ReturnType<typeof setTimeout> | null = null;
   loadAccounts(page: number) { return this.api.loadAccounts({ search: this.aq(), page }); }

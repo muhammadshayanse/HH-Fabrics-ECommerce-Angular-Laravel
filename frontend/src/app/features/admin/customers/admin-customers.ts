@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminInsightsApi } from '../../../core/services/admin-insights';
 import { AdminAuthService } from '../../../core/services/admin-auth';
 import { AdminPageHeader } from '../shared/page-header';
@@ -30,7 +30,7 @@ import { fdate, rs, statusClass } from '../shared/admin-format';
         <th class="px-gutter-lg py-gutter-sm text-right">Orders</th><th class="px-gutter-lg py-gutter-sm text-right">Spent</th><th class="px-gutter-lg py-gutter-sm">Status</th></tr></thead>
       <tbody>
         @for (c of api.customers(); track c.id) {
-          <tr (click)="select(c.id)" class="border-t border-light-outline-variant cursor-pointer hover:bg-light-surface-container-low" [class.bg-light-surface-container-low]="sel() === c.id">
+          <tr (click)="select(c.id)" (keydown.enter)="select(c.id)" tabindex="0" class="border-t border-light-outline-variant cursor-pointer hover:bg-light-surface-container-low" [class.bg-light-surface-container-low]="sel() === c.id">
             <td class="px-gutter-lg py-gutter-md"><span class="font-label text-label-md block">{{ c.name }}</span><span class="font-body text-body-sm text-light-on-surface-variant">{{ c.phone }}</span></td>
             <td class="px-gutter-lg py-gutter-md font-body text-body-sm">{{ c.city }}</td>
             <td class="px-gutter-lg py-gutter-md text-right tabular-nums">{{ c.orders }}</td>
@@ -51,7 +51,7 @@ import { fdate, rs, statusClass } from '../shared/admin-format';
     }
   </div>
 
-  <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg h-fit">
+  <section id="cust-detail" class="scroll-mt-20 bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg h-fit">
     @if (current(); as c) {
       <h2 class="font-headline text-title-lg">{{ c.name }}</h2>
       <p class="font-body text-body-sm text-light-on-surface-variant">{{ c.email || 'No email' }}<br>{{ c.phone }} &middot; {{ c.city || 'City not set' }}<br>Joined {{ c.joinedAt ? fdate(c.joinedAt) : '-' }}</p>
@@ -96,6 +96,8 @@ export class AdminCustomers {
 
   constructor() {
     this.api.detail.set(null);
+    const qid = Number(inject(ActivatedRoute).snapshot.queryParamMap.get('id'));
+    if (qid > 0) this.select(qid);
     this.reload();
   }
 
@@ -114,7 +116,10 @@ export class AdminCustomers {
     this.reload();
   }
 
-  select(id: number) { this.sel.set(id); this.notice.set(''); this.api.loadCustomer(id); }
+  select(id: number) {
+    this.sel.set(id); this.notice.set(''); this.api.loadCustomer(id);
+    if (typeof document !== 'undefined') setTimeout(() => document.getElementById('cust-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+  }
 
   async toggle() {
     const c = this.current();

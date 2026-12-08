@@ -1,6 +1,6 @@
 import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminOrdersApi } from '../../../core/services/admin-orders';
 import { AdminPageHeader } from '../shared/page-header';
 import { ALL_STATUSES, METHOD_LABEL, PAY_LABEL, fdate, payClass, rs, statusClass } from '../shared/admin-format';
@@ -42,8 +42,8 @@ import { ALL_STATUSES, METHOD_LABEL, PAY_LABEL, fdate, payClass, rs, statusClass
         <th class="px-gutter-lg py-gutter-sm text-right">Total</th></tr></thead>
       <tbody>
         @for (o of rows(); track o.id) {
-          <tr class="border-t border-light-outline-variant hover:bg-light-surface-container-low">
-            <td class="px-gutter-lg py-gutter-md"><a [routerLink]="['/admin/orders', o.id]" class="font-label text-label-md hover:underline">{{ o.id }}</a>
+          <tr (click)="open(o.id)" (keydown.enter)="open(o.id)" tabindex="0" class="border-t border-light-outline-variant cursor-pointer hover:bg-light-surface-container-low focus:outline-none focus-visible:bg-light-surface-container-low">
+            <td class="px-gutter-lg py-gutter-md"><a [routerLink]="['/admin/orders', o.id]" (click)="$event.stopPropagation()" class="font-label text-label-md">{{ o.id }}</a>
               <span class="block font-body text-body-sm text-light-on-surface-variant">{{ fdate(o.createdAt) }}</span></td>
             <td class="px-gutter-lg py-gutter-md font-body text-body-sm">{{ o.customer }}<span class="block text-light-on-surface-variant">{{ o.phone }} &middot; {{ o.city }}</span></td>
             <td class="px-gutter-lg py-gutter-md"><span class="font-body text-body-sm block">{{ method[o.method] }}</span>
@@ -69,6 +69,8 @@ import { ALL_STATUSES, METHOD_LABEL, PAY_LABEL, fdate, payClass, rs, statusClass
 })
 export class AdminOrders {
   api = inject(AdminOrdersApi);
+  private router = inject(Router);
+  open(id: string) { this.router.navigate(['/admin/orders', id]); }
   rs = rs; fdate = fdate; statusClass = statusClass; payClass = payClass; method = METHOD_LABEL; payLabel = PAY_LABEL;
   statuses = ALL_STATUSES;
   q = signal(''); status = signal(''); pay = signal(''); page = signal(1);
