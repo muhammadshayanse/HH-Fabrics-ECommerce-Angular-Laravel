@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../../../core/services/catalog';
-import { OrderService } from '../../../core/services/order';
 
-const digits = (s: string) => s.replace(/\D/g, '').slice(-10);
 const STEPS = ['placed', 'confirmed', 'shipped', 'delivered'];
 interface Tracked { orderNo: string; status: string; }
 
@@ -36,7 +34,6 @@ interface Tracked { orderNo: string; status: string; }
 </div>`,
 })
 export class TrackOrder {
-  private orders = inject(OrderService);
   private http = inject(HttpClient);
   steps = STEPS;
   loading = signal(false);
@@ -49,11 +46,6 @@ export class TrackOrder {
     const d = new FormData(f);
     const no = String(d.get('no')).trim().toUpperCase();
     const phone = String(d.get('phone')).trim();
-    if (API.mockOrders) {
-      const o = this.orders.get(no);
-      this.result.set(o && digits(o.phone) === digits(phone) ? o : null);
-      return;
-    }
     this.loading.set(true);
     this.http.get<Tracked>(`${API.base}/track-order`, { params: { order_no: no, phone } }).subscribe({
       next: r => { this.result.set(r); this.loading.set(false); },

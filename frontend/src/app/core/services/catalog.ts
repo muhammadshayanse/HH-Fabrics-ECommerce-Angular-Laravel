@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 import { Category, Product } from '../models/catalog';
 import { environment } from '../../../environments/environment';
 
-export const API = { mockOrders: false, mockAuth: false, base: environment.apiUrl };
+export const API = { base: environment.apiUrl };
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
