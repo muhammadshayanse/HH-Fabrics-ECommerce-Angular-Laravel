@@ -83,6 +83,7 @@ Route::prefix('v1')->group(function () {
         Route::post('payments/{payment}/reject', [\App\Http\Controllers\Api\Admin\PaymentController::class, 'reject']);
         Route::get('me', [\App\Http\Controllers\Api\Admin\SessionController::class, 'me']);
         Route::get('badges', [\App\Http\Controllers\Api\Admin\BadgeController::class, 'index']);
+        Route::get('notifications', [\App\Http\Controllers\Api\Admin\NotificationController::class, 'index']);
         Route::post('logout', [\App\Http\Controllers\Api\Admin\SessionController::class, 'logout']);
 
         Route::get('roles', [\App\Http\Controllers\Api\Admin\RoleController::class, 'index']);
