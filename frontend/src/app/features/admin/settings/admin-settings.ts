@@ -73,12 +73,21 @@ import { rs } from '../shared/admin-format';
 </div>`,
 })
 export class AdminSettings {
-  private sys = inject(AdminSystem);
+  private api = inject(AdminSettingsApi);
   rs = rs;
   inp = 'w-full h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md';
   lbl = 'font-label text-label-sm uppercase text-light-on-surface-variant block mb-1';
-  d = signal<SettingsState>(clone(this.sys.settings()));
+  d = signal<SettingsState>(clone(BLANK_SETTINGS));
+  loaded = signal(false); saving = signal(false);
   notice = signal(''); isError = signal(false);
+
+  constructor() { this.load(); }
+  private async load() {
+    const err = await this.api.load();
+    const s = this.api.settings();
+    if (err || !s) { this.isError.set(true); this.notice.set(err ?? 'Could not load settings.'); return; }
+    this.d.set(clone(s)); this.loaded.set(true);
+  }
 
   setStore(k: keyof StoreInfo, v: string) { this.d.update(s => ({ ...s, store: { ...s.store, [k]: v } })); }
   setDel(k: 'standard' | 'express' | 'freeAbove', v: number) { this.d.update(s => ({ ...s, delivery: { ...s.delivery, [k]: v } })); }
@@ -87,9 +96,17 @@ export class AdminSettings {
   setNotif(key: string, enabled: boolean) { this.d.update(s => ({ ...s, notifs: s.notifs.map(n => (n.key === key ? { ...n, enabled } : n)) })); }
   setLow(v: number) { this.d.update(s => ({ ...s, lowStockAt: v })); }
 
-  save() {
-    const err = this.sys.saveSettings(this.d());
-    this.isError.set(!!err); this.notice.set(err ?? 'Settings saved.');
+  async save() {
+    this.saving.set(true);
+    const err = await this.api.save(this.d());
+    this.saving.set(false);
+    const s = this.api.settings();
+    if (!err && s) this.d.set(clone(s));
+    this.isError.set(!!err); this.notice.set(err ?? 'Settings saved. Checkout and the public site use them now.');
   }
-  discard() { this.d.set(clone(this.sys.settings())); this.isError.set(false); this.notice.set('Changes discarded.'); }
+  discard() {
+    const s = this.api.settings();
+    if (s) this.d.set(clone(s));
+    this.isError.set(false); this.notice.set('Changes discarded.');
+  }
 }
