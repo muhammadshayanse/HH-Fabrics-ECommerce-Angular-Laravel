@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../../../core/services/catalog';
+import { OrderTracker } from '../../../shared/components/order-tracker/order-tracker';
 
-const STEPS = ['placed', 'confirmed', 'shipped', 'delivered'];
 interface Tracked { orderNo: string; status: string; }
 
 @Component({
   selector: 'app-track-order',
+  imports: [OrderTracker],
   template: `
 <div class="max-w-[560px] mx-auto w-full px-page-margin py-section flex flex-col gap-gutter-lg">
   <div><span class="font-label text-label-sm uppercase text-light-secondary block">Help</span>
@@ -21,24 +22,15 @@ interface Tracked { orderNo: string; status: string; }
   } @else if (result(); as o) {
     <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
       <span class="font-label text-label-lg">{{ o.orderNo }} &middot; <span class="uppercase">{{ o.status }}</span></span>
-      @if (o.status !== 'cancelled') {
-        <ol class="grid grid-cols-4 gap-2">
-          @for (s of steps; track s; let i = $index) {
-            <li class="flex flex-col gap-1"><span class="h-1.5 rounded-full" [class]="i <= idx(o) ? 'bg-light-primary' : 'bg-light-outline-variant'"></span>
-              <span class="font-label text-label-sm uppercase">{{ s }}</span></li>
-          }
-        </ol>
-      }
+      <app-order-tracker [order]="$any(o)" />
     </div>
   }
 </div>`,
 })
 export class TrackOrder {
   private http = inject(HttpClient);
-  steps = STEPS;
   loading = signal(false);
   result = signal<Tracked | null | undefined>(undefined);
-  idx(o: Tracked) { return STEPS.indexOf(o.status); }
 
   find(e: Event, f: HTMLFormElement) {
     e.preventDefault();

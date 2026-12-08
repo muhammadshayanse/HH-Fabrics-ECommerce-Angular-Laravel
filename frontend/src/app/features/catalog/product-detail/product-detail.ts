@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { NotifyMe } from '../../../shared/components/notify-me/notify-me';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -9,6 +9,7 @@ import { Product } from '../../../core/models/catalog';
 import { CatalogService } from '../../../core/services/catalog';
 import { CartService } from '../../../core/services/cart';
 import { ToastService } from '../../../core/services/toast';
+import { SeoService, SITE_URL } from '../../../core/services/seo';
 import { Breadcrumb } from '../../../shared/components/breadcrumb/breadcrumb';
 import { ColorSwatches } from '../../../shared/components/color-swatches/color-swatches';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -31,6 +32,8 @@ export class ProductDetail {
   private catalog = inject(CatalogService);
   private cart = inject(CartService);
   private toast = inject(ToastService);
+  private seo = inject(SeoService);
+  private seoCleanup = inject(DestroyRef).onDestroy(() => this.seo.jsonLd(null));
 
   sel = signal<number | null>(null);
   imgSel = signal(0);
@@ -39,8 +42,8 @@ export class ProductDetail {
   tab = signal<Tab>('desc');
 
   lengths = [
-    { key: 'suit' as const, label: '1 suit · 4.5 m' },
-    { key: 'double' as const, label: 'Double suit · 9 m' },
+    { key: 'suit' as const, label: '1 suit \u00B7 4.5 m' },
+    { key: 'double' as const, label: 'Double suit \u00B7 9 m' },
   ];
   tabs: { key: Tab; label: string }[] = [
     { key: 'desc', label: 'Description' },
@@ -76,6 +79,45 @@ export class ProductDetail {
   });
   v = computed(() => { const p = this.vm().product; return p ? (p.variants[this.index()] ?? null) : null; });
   swatches = computed(() => (this.vm().product?.variants ?? []).map(x => ({ name: x.color, hex: x.hex })));
+
+  // SEO: title, description, canonical, og:image aur JSON-LD (koi nakli rating nahi).
+  private seoFx = effect(() => {
+    const vm = this.vm();
+    if (vm.state === 'ok' && vm.product) {
+      const p = vm.product;
+      const prices = p.variants.map(x => x.price).filter(n => n > 0);
+      const lo = prices.length ? Math.min(...prices) : 0;
+      const hi = prices.length ? Math.max(...prices) : 0;
+      const abs = (u: string) => (u.startsWith('http') ? u : SITE_URL + (u.startsWith('/') ? '' : '/') + u);
+      const images = p.variants.flatMap(x => x.images ?? []).filter(Boolean).slice(0, 5).map(abs);
+      const inStock = p.variants.some(x => (x.stockSuits ?? 0) > 0);
+      const path = '/product/' + p.slug;
+      const n = p.variants.length;
+      const desc = `${p.name}: unstitched men's suit fabric in ${n} colour${n === 1 ? '' : 's'}`
+        + (lo ? `, from Rs. ${lo.toLocaleString('en-US')} per suit (4.5 m)` : '')
+        + '. Cash on delivery available.';
+      this.seo.set({ title: p.name, description: desc, path, image: images[0] ?? null, type: 'product' });
+      this.seo.jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: p.name,
+        image: images,
+        brand: { '@type': 'Brand', name: 'HH Fabrics' },
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'PKR',
+          lowPrice: lo,
+          highPrice: hi,
+          offerCount: n,
+          url: SITE_URL + path,
+          availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        },
+      });
+    } else if (vm.state === 'missing') {
+      this.seo.set({ title: 'Fabric not found', noindex: true });
+      this.seo.jsonLd(null);
+    }
+  });
 
   mult = computed(() => (this.length() === 'double' ? 2 : 1));
   unitPrice = computed(() => (this.v()?.price ?? 0) * this.mult());
