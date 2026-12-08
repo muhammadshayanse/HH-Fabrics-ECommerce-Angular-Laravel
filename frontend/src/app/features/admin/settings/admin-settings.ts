@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AdminSystem, PayKey, PayMethod, SettingsState, StoreInfo, clone } from '../../../core/services/admin-system';
+import { AdminSettingsApi, BLANK_SETTINGS, PayKey, PayMethod, SettingsState, StoreInfo, clone } from '../../../core/services/admin-settings-api';
 import { AdminPageHeader } from '../shared/page-header';
 import { rs } from '../shared/admin-format';
 
