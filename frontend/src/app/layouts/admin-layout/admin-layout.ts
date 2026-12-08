@@ -1,12 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AdminAuthService } from '../../core/services/admin-auth';
+import { AdminBadges } from '../../core/services/admin-badges';
 
-interface NavLink { label: string; link: string; query?: Record<string, string>; exact?: boolean; }
-interface NavItem { key: string; label: string; icon: string; link?: string; query?: Record<string, string>; exact?: boolean; match?: string[]; children?: NavLink[]; }
+interface NavLink { badge?: string[]; label: string; link: string; query?: Record<string, string>; exact?: boolean; }
+interface NavItem { badge?: string[]; key: string; label: string; icon: string; link?: string; query?: Record<string, string>; exact?: boolean; match?: string[]; children?: NavLink[]; }
 
 @Component({
   selector: 'app-admin-layout',
@@ -19,7 +20,7 @@ interface NavItem { key: string; label: string; icon: string; link?: string; que
         <div>
           <button type="button" (click)="toggle(it)" [attr.aria-expanded]="isOpen(it)"
             class="w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm text-light-on-primary-container hover:bg-light-primary-container font-label text-label-md cursor-pointer">
-            <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg">{{ it.icon }}</span><span>{{ it.label }}</span></span>
+            <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg">{{ it.icon }}</span><span>{{ it.label }}</span>@if (n(it.badge) > 0) { <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-white font-label text-label-sm">{{ n(it.badge) }}</span> }</span>
             <span class="material-symbols-outlined text-body-md transition-transform" [class.rotate-180]="isOpen(it)">expand_more</span>
           </button>
           @if (isOpen(it)) {
@@ -27,14 +28,14 @@ interface NavItem { key: string; label: string; icon: string; link?: string; que
               @for (c of it.children; track c.label) {
                 <a [routerLink]="c.link" [queryParams]="c.query ?? null"
                    routerLinkActive="bg-accent text-on-accent" [routerLinkActiveOptions]="opts(true)"
-                   class="px-gutter-sm py-1.5 rounded-sm text-light-on-primary-container hover:bg-light-primary-container font-label text-label-sm transition-colors">{{ c.label }}</a>
+                   class="flex items-center justify-between gap-2 px-gutter-sm py-1.5 rounded-sm text-light-on-primary-container hover:bg-light-primary-container font-label text-label-sm transition-colors"><span>{{ c.label }}</span>@if (n(c.badge) > 0) { <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-white font-label text-label-sm">{{ n(c.badge) }}</span> }</a>
               }
             </div>
           }
         </div>
       } @else {
         <a [routerLink]="it.link" [queryParams]="it.query ?? null" routerLinkActive="bg-accent text-on-accent" [routerLinkActiveOptions]="opts(!!it.exact)"
-           class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-primary-container hover:bg-light-primary-container font-label text-label-md transition-colors">
+           class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm text-light-on-primary-container hover:bg-light-primary-container font-label text-label-md transition-colors">@if (n(it.badge) > 0) { <span class="order-last ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-error text-white font-label text-label-sm">{{ n(it.badge) }}</span> }
           <span class="material-symbols-outlined text-title-lg">{{ it.icon }}</span><span>{{ it.label }}</span>
         </a>
       }
@@ -86,8 +87,8 @@ interface NavItem { key: string; label: string; icon: string; link?: string; que
           <span class="material-symbols-outlined text-[22px]">notifications</span>
         </button>
         <div class="flex items-center gap-gutter-sm">
-          <span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">HH</span>
-          <span class="hidden sm:inline font-label text-label-md text-light-on-surface">Admin</span>
+          <span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">{{ initials() }}</span>
+          <span class="hidden sm:inline font-label text-label-md text-light-on-surface">{{ name() }}</span>
         </div>
         <button type="button" (click)="logout()" class="inline-flex items-center gap-1 px-gutter-md h-10 rounded-sm border border-light-outline-variant font-label text-label-md hover:border-light-primary">
           <span class="material-symbols-outlined text-[18px]">logout</span><span class="hidden sm:inline">Sign out</span>
@@ -100,6 +101,8 @@ interface NavItem { key: string; label: string; icon: string; link?: string; que
 })
 export class AdminLayout {
   private auth = inject(AdminAuthService);
+  private badges = inject(AdminBadges);
+  private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
   drawer = signal(false);
@@ -108,7 +111,7 @@ export class AdminLayout {
 
   items: NavItem[] = [
     { key: 'dash', label: 'Dashboard', icon: 'dashboard', link: '/admin', exact: true },
-    { key: 'orders', label: 'Orders', icon: 'receipt_long', link: '/admin/orders' },
+    { key: 'orders', label: 'Orders', icon: 'receipt_long', link: '/admin/orders', badge: ['orders'] },
     { key: 'products', label: 'Products', icon: 'checkroom', match: ['/admin/products', '/admin/categories'], children: [
       { label: 'All Products', link: '/admin/products' },
       { label: 'Add New Product', link: '/admin/products/new' },
@@ -124,18 +127,18 @@ export class AdminLayout {
       { label: 'Warehouses', link: '/admin/inventory', query: { tab: 'warehouses' } },
     ] },
     { key: 'customers', label: 'Customers', icon: 'group', link: '/admin/customers' },
-    { key: 'returns', label: 'Returns', icon: 'assignment_return', link: '/admin/returns' },
+    { key: 'returns', label: 'Returns', icon: 'assignment_return', link: '/admin/returns', badge: ['returns'] },
     { key: 'shipments', label: 'Shipments', icon: 'local_shipping', link: '/admin/shipments' },
     { key: 'coupons', label: 'Coupons & Discounts', icon: 'sell', link: '/admin/coupons' },
-    { key: 'reviews', label: 'Reviews', icon: 'star', link: '/admin/reviews' },
+    { key: 'reviews', label: 'Reviews', icon: 'star', link: '/admin/reviews', badge: ['reviews'] },
     { key: 'reports', label: 'Reports & Analytics', icon: 'bar_chart', link: '/admin/reports' },
     { key: 'content', label: 'Website Content', icon: 'web', match: ['/admin/banners', '/admin/pages'], children: [
       { label: 'Banners & Homepage', link: '/admin/banners' },
       { label: 'Pages & Policies', link: '/admin/pages' },
     ] },
-    { key: 'support', label: 'Support Messages', icon: 'mail', match: ['/admin/messages', '/admin/wholesale'], children: [
-      { label: 'Contact & Swatch', link: '/admin/messages' },
-      { label: 'Wholesale Inquiries', link: '/admin/wholesale' },
+    { key: 'support', label: 'Support Messages', icon: 'mail', badge: ['messages', 'leads'], match: ['/admin/messages', '/admin/wholesale'], children: [
+      { label: 'Contact & Swatch', link: '/admin/messages', badge: ['messages'] },
+      { label: 'Wholesale Inquiries', link: '/admin/wholesale', badge: ['leads'] },
     ] },
     { key: 'users', label: 'Users & Roles', icon: 'admin_panel_settings', link: '/admin/users', exact: true },
     { key: 'settings', label: 'Settings', icon: 'settings', link: '/admin/settings' },
@@ -143,8 +146,11 @@ export class AdminLayout {
   ];
 
   constructor() {
+    this.badges.start();
+    this.destroyRef.onDestroy(() => this.badges.stop());
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       this.url.set(this.router.url);
+      this.badges.refresh();
       this.drawer.set(false);
     });
   }
@@ -162,6 +168,10 @@ export class AdminLayout {
     return (it.match ?? []).some(p => u.startsWith(p));
   }
   toggle(it: NavItem) { this.openMap.update(m => ({ ...m, [it.key]: !this.isOpen(it) })); }
+
+  n(keys?: string[]) { const c = this.badges.counts(); return (keys ?? []).reduce((a, k) => a + (c[k] ?? 0), 0); }
+  name() { return this.auth.user()?.name ?? 'Admin'; }
+  initials() { return (this.name().split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2) || 'A').toUpperCase(); }
 
   logout() { this.auth.logout(); this.router.navigateByUrl('/admin/login'); }
 }
