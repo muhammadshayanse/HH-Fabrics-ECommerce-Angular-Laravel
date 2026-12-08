@@ -113,7 +113,7 @@ const ALERTS = [
           }
         </div>
         <div class="flex items-center gap-gutter-sm">
-          <span class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">{{ initials() }}</span>
+          <img src="/logo-mark.webp" alt="HH Fabrics" width="50" height="36" class="block h-9 w-auto rounded-sm object-cover border border-taupe-gold/60 bg-light-primary-container">
           <span class="hidden sm:inline font-label text-label-md text-light-on-surface">{{ name() }}</span>
         </div>
         <button type="button" (click)="logout()" class="inline-flex items-center gap-1 px-gutter-md h-10 rounded-sm border border-light-outline-variant font-label text-label-md hover:border-light-primary">
