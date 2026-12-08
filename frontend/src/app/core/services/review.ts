@@ -22,7 +22,6 @@ export class ReviewService {
 
   private init(id: number) {
     if (!this.browser) return;
-    if (API.mockAuth) { this.list.set(this.readLocal()); return; }
     if (!id) { this.list.set([]); return; }
     this.http.get<Review[]>(`${API.base}/reviews/mine`).subscribe({ next: l => this.list.set(l), error: () => {} });
   }
@@ -31,12 +30,6 @@ export class ReviewService {
 
   /** Error message ya null (kamyabi). */
   async add(orderNo: string, productSlug: string, rating: number, text: string, title = ''): Promise<string | null> {
-    if (API.mockAuth) {
-      const l = [...this.list(), { orderNo, productSlug, rating, text: title ? title + ' - ' + text : text, createdAt: new Date().toISOString() }];
-      this.list.set(l);
-      try { localStorage.setItem('hh_reviews', JSON.stringify(l)); } catch { /* ignore */ }
-      return null;
-    }
     try {
       const r = await firstValueFrom(this.http.post<Review>(`${API.base}/reviews`, { orderNo, productSlug, rating, title: title || null, text }));
       this.list.set([r, ...this.list()]);
@@ -44,9 +37,6 @@ export class ReviewService {
     } catch (e) { return this.errMsg(e); }
   }
 
-  private readLocal(): Review[] {
-    try { return JSON.parse(localStorage.getItem('hh_reviews') ?? '[]'); } catch { return []; }
-  }
   private errMsg(e: unknown): string {
     if (e instanceof HttpErrorResponse) {
       if (e.status === 0) return 'Cannot reach the server. Please try again.';

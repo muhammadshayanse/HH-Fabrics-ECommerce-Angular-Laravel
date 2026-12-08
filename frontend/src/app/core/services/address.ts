@@ -22,7 +22,6 @@ export class AddressService {
 
   private init(id: number) {
     if (!id || !this.browser) { this.list.set([]); return; }
-    if (API.mockAuth) { this.list.set(this.loadLocal(id)); return; }
     this.reload();
   }
   private reload() {
@@ -30,38 +29,21 @@ export class AddressService {
   }
 
   async add(a: Draft): Promise<void> {
-    if (API.mockAuth) { const l = this.list(); this.saveLocal([...l, { ...a, id: Date.now(), isDefault: l.length === 0 }]); return; }
     await firstValueFrom(this.http.post(`${API.base}/addresses`, a));
     this.reload();
   }
   async update(id: number, a: Draft): Promise<void> {
-    if (API.mockAuth) { this.saveLocal(this.list().map(x => (x.id === id ? { ...x, ...a } : x))); return; }
     await firstValueFrom(this.http.put(`${API.base}/addresses/${id}`, a));
     this.reload();
   }
   async remove(id: number): Promise<void> {
-    if (API.mockAuth) {
-      let l = this.list().filter(x => x.id !== id);
-      if (l.length && !l.some(x => x.isDefault)) l = l.map((x, i) => ({ ...x, isDefault: i === 0 }));
-      this.saveLocal(l); return;
-    }
     this.list.set(this.list().filter(x => x.id !== id));
     await firstValueFrom(this.http.delete(`${API.base}/addresses/${id}`));
     this.reload();
   }
   async setDefault(id: number): Promise<void> {
-    if (API.mockAuth) { this.saveLocal(this.list().map(x => ({ ...x, isDefault: x.id === id }))); return; }
     this.list.set(this.list().map(x => ({ ...x, isDefault: x.id === id })));
     await firstValueFrom(this.http.post(`${API.base}/addresses/${id}/default`, {}));
     this.reload();
-  }
-
-  // ---- mock (sirf API.mockAuth = true) ----
-  private loadLocal(id: number): Address[] {
-    try { return JSON.parse(localStorage.getItem('hh_addr_' + id) ?? '[]'); } catch { return []; }
-  }
-  private saveLocal(l: Address[]) {
-    this.list.set(l);
-    try { localStorage.setItem('hh_addr_' + this.uid(), JSON.stringify(l)); } catch { /* ignore */ }
   }
 }
