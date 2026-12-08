@@ -175,13 +175,18 @@ export class AdminLayout {
   ];
 
   constructor() {
-    this.badges.start();
+    this.markFromUrl(); this.badges.start();
     this.destroyRef.onDestroy(() => this.badges.stop());
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       this.url.set(this.router.url);
-      this.badges.refresh();
+      this.markFromUrl(); this.badges.refresh();
       this.drawer.set(false); this.bell.set(false);
     });
+  }
+
+  private markFromUrl() {
+    const m = /^\/admin\/orders\/([^/?#]+)/.exec(this.router.url);
+    if (m) this.badges.markSeen(decodeURIComponent(m[1]));
   }
 
   opts(exact: boolean) {
