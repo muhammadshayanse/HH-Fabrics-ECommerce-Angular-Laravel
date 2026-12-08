@@ -38,10 +38,10 @@
         <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">call</span>
           <input name="phone" type="tel" required placeholder="Phone Number * (03XX XXXXXXX)" aria-label="Phone Number" [class]="field"></div>
         <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">lock</span>
-          <input name="password" [type]="showPw() ? 'text' : 'password'" required minlength="6" placeholder="Password *" aria-label="Password" [class]="field">
+          <input name="password" [type]="showPw() ? 'text' : 'password'" required minlength="8" placeholder="Password * (at least 8 characters)" aria-label="Password" [class]="field">
           <button type="button" (click)="showPw.set(!showPw())" aria-label="Show or hide password" class="text-light-on-surface-variant inline-flex items-center justify-center self-center"><span class="material-symbols-outlined block leading-none">{{ showPw() ? 'visibility_off' : 'visibility' }}</span></button></div>
         <div [class]="row"><span class="material-symbols-outlined text-light-on-surface-variant">lock</span>
-          <input name="confirm" [type]="showPw() ? 'text' : 'password'" required minlength="6" placeholder="Confirm Password *" aria-label="Confirm Password" [class]="field"></div>
+          <input name="confirm" [type]="showPw() ? 'text' : 'password'" required minlength="8" placeholder="Confirm Password *" aria-label="Confirm Password" [class]="field"></div>
         <button type="submit" class="min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Create Account</button>
       </form>
     }

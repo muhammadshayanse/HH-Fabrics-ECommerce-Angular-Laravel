@@ -4,13 +4,13 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { OrderService } from '../../../core/services/order';
 import { ReviewService } from '../../../core/services/review';
 import { ToastService } from '../../../core/services/toast';
+import { OrderTracker } from '../../../shared/components/order-tracker/order-tracker';
 
-const STEPS = ['placed', 'confirmed', 'shipped', 'delivered'];
 const PAY: Record<string, string> = { cod: 'Cash on Delivery', ibft: 'Bank Transfer (IBFT)', easypaisa: 'Easypaisa', jazzcash: 'JazzCash' };
 
 @Component({
   selector: 'app-order-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, OrderTracker],
   template: `
 <div class="flex flex-col gap-gutter-xl">
   <a routerLink="/account/orders" class="font-label text-label-md text-light-secondary underline underline-offset-4 w-fit">&larr; All orders</a>
@@ -22,16 +22,7 @@ const PAY: Record<string, string> = { cod: 'Cash on Delivery', ibft: 'Bank Trans
       <span class="px-3 py-1 rounded-sm bg-light-secondary-container font-label text-label-md uppercase">{{ o.status }}</span>
     </div>
 
-    @if (o.status !== 'cancelled') {
-      <ol class="grid grid-cols-4 gap-2" aria-label="Order progress">
-        @for (s of steps; track s; let i = $index) {
-          <li class="flex flex-col gap-1">
-            <span class="h-1.5 rounded-full" [class]="i <= stepIndex() ? 'bg-light-primary' : 'bg-light-outline-variant'"></span>
-            <span class="font-label text-label-sm uppercase" [class]="i <= stepIndex() ? 'text-light-on-surface' : 'text-light-on-surface-variant'">{{ s }}</span>
-          </li>
-        }
-      </ol>
-    }
+    <app-order-tracker [order]="o" />
 
     <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
       <h2 class="font-headline text-title-lg">Items</h2>
@@ -112,9 +103,6 @@ const PAY: Record<string, string> = { cod: 'Cash on Delivery', ibft: 'Bank Trans
       } @else {
         <p class="font-body text-body-sm text-light-on-surface-variant">Exchange is possible within 7 days of delivery, for uncut fabric only. This option appears once your order is delivered.</p>
       }
-      @if (demo) {
-        <button type="button" (click)="markDelivered(o.orderNo)" class="min-h-[44px] w-fit font-label text-label-sm text-light-on-surface-variant underline">[demo] Mark as delivered</button>
-      }
     </section>
   } @else if (browser) {
     <p class="font-body text-body-md">We could not find this order.</p>
@@ -127,12 +115,8 @@ export class OrderDetail {
   private toast = inject(ToastService);
   reviews = inject(ReviewService);
   browser = isPlatformBrowser(inject(PLATFORM_ID));
-  // Test ke liye browser console mein: localStorage.setItem('hh_demo','1')
-  demo = this.browser && localStorage.getItem('hh_demo') === '1';
   no = inject(ActivatedRoute).snapshot.paramMap.get('no') ?? '';
-  steps = STEPS;
   order = computed(() => this.orders.orders().find(o => o.orderNo === this.no) ?? null);
-  stepIndex = computed(() => STEPS.indexOf(this.order()?.status ?? 'placed'));
   reviewing = signal('');
   rating = signal(5);
   returning = signal(false);
@@ -158,5 +142,4 @@ export class OrderDetail {
     this.returning.set(false);
     this.toast.success('Request sent. We will contact you shortly.');
   }
-  markDelivered(no: string) { this.orders.patch(no, { status: 'delivered', deliveredAt: new Date().toISOString() }); }
 }
