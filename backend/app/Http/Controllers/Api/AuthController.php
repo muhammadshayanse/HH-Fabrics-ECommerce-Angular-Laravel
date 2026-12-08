@@ -25,7 +25,7 @@ class AuthController extends Controller
             'name' => 'required|string|min:2|max:120',
             'email' => 'required|email|max:160|unique:users,email',
             'phone' => ['required', 'regex:/^03\d{9}$/', 'unique:users,phone'],
-            'password' => 'required|string|min:6|max:100',
+            'password' => 'required|string|min:8|max:100',
         ]);
 
         $u = User::create($d);
@@ -95,7 +95,7 @@ class AuthController extends Controller
 
     public function changePassword(Request $r)
     {
-        $d = $r->validate(['current' => 'required|string', 'password' => 'required|string|min:6|max:100']);
+        $d = $r->validate(['current' => 'required|string', 'password' => 'required|string|min:8|max:100']);
         if (! Hash::check($d['current'], $r->user()->password)) {
             return response()->json(['message' => 'Current password is incorrect.'], 422);
         }
@@ -123,7 +123,7 @@ class AuthController extends Controller
 
     public function reset(Request $r)
     {
-        $r->validate(['email' => 'required|email', 'token' => 'required|string', 'password' => 'required|string|min:6|max:100']);
+        $r->validate(['email' => 'required|email', 'token' => 'required|string', 'password' => 'required|string|min:8|max:100']);
         $status = Password::reset($r->only('email', 'password', 'token'), function ($user, $password) {
             $user->forceFill(['password' => $password])->save();
             $user->tokens()->delete();
