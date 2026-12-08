@@ -21,6 +21,17 @@ class Order extends Model
     public function histories() { return $this->hasMany(OrderStatusHistory::class); }
     public function returnRequests() { return $this->hasMany(ReturnRequest::class); }
 
+    /** Andaza: placed_at + din (Settings se). 'late' = muddat guzar gayi aur order abhi raste mein hai. */
+    public function etaRange(): ?array
+    {
+        if (in_array($this->order_status, ['cancelled', 'delivered', 'completed', 'returned'], true)) return null;
+        $start = ($this->placed_at ?? $this->created_at)?->copy()->startOfDay();
+        if (! $start) return null;
+        [$min, $max] = \App\Support\Shop::deliveryDays((string) $this->delivery_method);
+        $from = $start->copy()->addDays($min);
+        $to = $start->copy()->addDays($max);
+        return ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'late' => now()->startOfDay()->gt($to)];
+    }
     /** Frontend ke 4 steps: placed, confirmed, shipped, delivered (ya cancelled). */
     public function frontendStatus(): string
     {

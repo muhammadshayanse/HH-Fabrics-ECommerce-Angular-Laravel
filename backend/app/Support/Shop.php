@@ -43,6 +43,19 @@ class Shop
         return self::int('delivery.express_fee', (int) config('shop.fees.express'));
     }
 
+    /** "3-5" ya "3" jaisi setting ko [min, max] din mein badalta hai. Ghalat value par purane defaults. */
+    public static function deliveryDays(string $method): array
+    {
+        $express = $method === 'express';
+        $default = $express ? [1, 2] : [3, 5];
+        $v = self::raw($express ? 'delivery.express_days' : 'delivery.standard_days');
+        if ($v !== null && preg_match('/^\s*(\d{1,2})(?:\s*(?:-|\x{2013}|to)\s*(\d{1,2}))?\s*$/u', $v, $m)) {
+            $a = (int) $m[1];
+            $b = (isset($m[2]) && $m[2] !== '') ? (int) $m[2] : $a;
+            if ($a >= 1 && $b >= $a && $b <= 60) return [$a, $b];
+        }
+        return $default;
+    }
     public static function returnWindow(): int
     {
         return max(1, self::int('returns.window_days', (int) config('shop.return_window_days', 7)));

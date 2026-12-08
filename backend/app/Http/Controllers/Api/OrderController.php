@@ -40,13 +40,13 @@ class OrderController extends Controller
 
     public function index(Request $r)
     {
-        $list = Order::with(['items', 'returnRequests'])->where('user_id', $r->user()->id)->orderByDesc('id')->get();
+        $list = Order::with(['items', 'returnRequests', 'shipments'])->where('user_id', $r->user()->id)->orderByDesc('id')->get();
         return OrderResource::collection($list);
     }
 
     public function show(Request $r, string $no)
     {
-        $o = Order::with(['items', 'returnRequests'])->where('order_number', $no)->where('user_id', $r->user()->id)->firstOrFail();
+        $o = Order::with(['items', 'returnRequests', 'shipments'])->where('order_number', $no)->where('user_id', $r->user()->id)->firstOrFail();
         return new OrderResource($o);
     }
 

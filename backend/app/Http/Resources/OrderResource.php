@@ -16,6 +16,12 @@ class OrderResource extends JsonResource
             'userId' => $this->user_id,
             'createdAt' => ($this->placed_at ?? $this->created_at)?->toIso8601String(),
             'status' => $this->frontendStatus(),
+            'rawStatus' => $this->order_status,
+            'eta' => $this->etaRange(),
+            'shipment' => $this->whenLoaded('shipments', function () {
+                $s = $this->shipments->sortByDesc('id')->first();
+                return $s ? ['courier' => $s->courier, 'trackingNumber' => $s->tracking_number, 'trackingUrl' => $s->tracking_url] : null;
+            }),
             'paymentStatus' => $this->payment_status,
             'customerName' => $this->customer_name,
             'phone' => $this->customer_phone,
