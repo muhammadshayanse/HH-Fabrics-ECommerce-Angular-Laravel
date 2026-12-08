@@ -32,6 +32,7 @@ class AuthController extends Controller
         if (Role::where('name', 'customer')->exists()) $u->assignRole('customer');
         $u->forceFill(['last_login_at' => now()])->save();
 
+        \App\Services\GuestOrderClaim::forUser($u);
         return response()->json(['token' => $u->createToken('web', ['customer'], now()->addDays((int) config('hh.customer_token_days')))->plainTextToken, 'user' => $this->publicUser($u)], 201);
     }
 
@@ -47,6 +48,7 @@ class AuthController extends Controller
         }
         $u->forceFill(['last_login_at' => now()])->save();
 
+        \App\Services\GuestOrderClaim::forUser($u);
         return ['token' => $u->createToken('web', ['customer'], now()->addDays((int) config('hh.customer_token_days')))->plainTextToken, 'user' => $this->publicUser($u)];
     }
 

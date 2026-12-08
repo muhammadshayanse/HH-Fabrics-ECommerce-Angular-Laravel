@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Http\Resources\Json\JsonResource::withoutWrapping();
         \App\Support\RateLimits::register();
         \App\Models\Order::observe(\App\Observers\OrderObserver::class);
+        \App\Models\User::observe(\App\Observers\UserObserver::class);
         \App\Models\ReturnRequest::observe(\App\Observers\ReturnRequestObserver::class);
         \App\Models\VariantStock::observe(\App\Observers\VariantStockObserver::class);
         \App\Models\ContactMessage::observe(\App\Observers\InboxObserver::class);
