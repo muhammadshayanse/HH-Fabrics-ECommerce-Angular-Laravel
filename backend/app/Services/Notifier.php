@@ -364,4 +364,18 @@ class Notifier
             ));
         });
     }
+
+    // ---------- email verification ----------
+    public static function emailVerification(User $u, string $url, int $minutes): void
+    {
+        $valid = $minutes >= 120 ? intdiv($minutes, 60) . ' hours' : $minutes . ' minutes';
+        self::send($u->email, self::mail(
+            'Verify your email address', 'Verify your email',
+            [
+                "Hi {$u->name}, please confirm your email address for your HH Fabrics account.",
+                "This link works for {$valid}. If you did not create this account, you can ignore this email.",
+            ],
+            [], 'Verify my email', $url
+        ));
+    }
 }

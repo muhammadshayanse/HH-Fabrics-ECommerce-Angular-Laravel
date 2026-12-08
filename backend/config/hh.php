@@ -6,4 +6,6 @@ return [
     'whatsapp_enabled' => (bool) env('WHATSAPP_ENABLED', false),
     'customer_token_days' => (int) env('CUSTOMER_TOKEN_DAYS', 30),
     'admin_token_hours' => (int) env('ADMIN_TOKEN_HOURS', 12),
+    // Email verification link kitni der chalti hai (minutes). Default 24 ghante.
+    'verify_email_minutes' => (int) env('VERIFY_EMAIL_MINUTES', 1440),
 ];

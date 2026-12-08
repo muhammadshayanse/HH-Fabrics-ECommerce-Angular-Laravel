@@ -15,7 +15,7 @@ class AuthController extends Controller
 {
     private function publicUser(User $u): array
     {
-        return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone ?? ''];
+        return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone ?? '', 'emailVerified' => (bool) $u->email_verified_at];
     }
 
     public function register(Request $r)
@@ -33,6 +33,7 @@ class AuthController extends Controller
         $u->forceFill(['last_login_at' => now()])->save();
 
         \App\Services\GuestOrderClaim::forUser($u);
+        \App\Services\EmailVerification::send($u->fresh());
         return response()->json(['token' => $u->createToken('web', ['customer'], now()->addDays((int) config('hh.customer_token_days')))->plainTextToken, 'user' => $this->publicUser($u)], 201);
     }
 
@@ -82,7 +83,13 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($u->id)],
             'phone' => ['required', 'regex:/^03\d{9}$/', Rule::unique('users', 'phone')->ignore($u->id)],
         ]);
+        $emailChanged = mb_strtolower(trim((string) $d['email'])) !== mb_strtolower((string) $u->email);
         $u->update($d);
+        if ($emailChanged) {
+            // Naya email verified nahi: purana verification hat jata hai (warna koi doosre ke email par guest orders claim kar sakta hai)
+            $u->forceFill(['email_verified_at' => null])->save();
+            \App\Services\EmailVerification::send($u->fresh());
+        }
         return $this->publicUser($u->fresh());
     }
 

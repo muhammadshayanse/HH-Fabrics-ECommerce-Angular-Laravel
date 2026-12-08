@@ -40,11 +40,13 @@ Route::prefix('v1')->group(function () {
     Route::post('admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:admin-login');
     Route::post('forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:forgot');
     Route::post('reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1');
+    Route::post('email/verify', [\App\Http\Controllers\Api\EmailVerificationController::class, 'verify'])->middleware('throttle:10,1');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::put('profile', [AuthController::class, 'updateProfile']);
         Route::put('password', [AuthController::class, 'changePassword']);
+        Route::post('email/resend', [\App\Http\Controllers\Api\EmailVerificationController::class, 'resend'])->middleware('throttle:3,10');
 
         Route::get('addresses', [\App\Http\Controllers\Api\AddressController::class, 'index']);
         Route::post('addresses', [\App\Http\Controllers\Api\AddressController::class, 'store']);
