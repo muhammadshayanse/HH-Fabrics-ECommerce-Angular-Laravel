@@ -278,3 +278,18 @@ html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: rgba(143
 .admin-sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); }
 .admin-scroll::-webkit-scrollbar { height: 5px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* === Admin cards: smooth hover === */
+app-admin-layout main .bg-light-surface-container-lowest.border:not(.fixed):not([role="dialog"]) {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+app-admin-layout main .bg-light-surface-container-lowest.border:not(.fixed):not([role="dialog"]):hover {
+  border-color: rgba(143, 124, 100, 0.7);
+  box-shadow: 0 8px 24px rgba(59, 47, 42, 0.1);
+}
+app-admin-layout main .grid > .bg-light-surface-container-lowest.border:not(:has(table, form, input, textarea, select)):hover {
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  app-admin-layout main .bg-light-surface-container-lowest.border { transition: none; }
+  app-admin-layout main .grid > .bg-light-surface-container-lowest.border:hover { transform: none; }
+}
