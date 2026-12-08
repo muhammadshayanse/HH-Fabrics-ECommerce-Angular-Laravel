@@ -58,7 +58,8 @@ export const routes: Routes = [
       { path: 'fabric-care', loadComponent: () => import('./features/content/fabric-care/fabric-care').then(m => m.FabricCare) },
       { path: 'wholesale', loadComponent: () => import('./features/content/wholesale/wholesale').then(m => m.Wholesale) },
       { path: 'swatch-request', loadComponent: () => import('./features/content/swatch-request/swatch-request').then(m => m.SwatchRequest) },
-      { path: 'sign-in', loadComponent: () => import('./features/auth/sign-in/sign-in').then(m => m.SignIn) },
+      { path: 'sign-in', loadComponent: () => import('./features/auth/sign-in/sign-in').then(m => m.SignIn), data: { mode: 'signin' } },
+      { path: 'register', loadComponent: () => import('./features/auth/sign-in/sign-in').then(m => m.SignIn), data: { mode: 'create' } },
       { path: 'forgot-password', loadComponent: () => import('./features/auth/forgot-reset/forgot-reset').then(m => m.ForgotReset) },
       {
         path: 'account',
@@ -79,7 +80,6 @@ export const routes: Routes = [
       { path: 'maintenance', loadComponent: () => import('./features/system/maintenance/maintenance').then(m => m.Maintenance) },
       { path: 'error', loadComponent: () => import('./features/system/server-error/server-error').then(m => m.ServerError) },
 
-      { path: 'styleguide', loadComponent: () => import('./features/system/styleguide/styleguide').then(m => m.Styleguide) },
       { path: '**', loadComponent: () => import('./features/system/not-found/not-found').then(m => m.NotFound) },
     ],
   },

@@ -29,9 +29,9 @@ import { ToastService } from '../../../core/services/toast';
       <input name="current" type="password" required class="min-h-[48px] px-4 rounded-sm border border-light-outline-variant bg-light-surface focus:outline-none focus:border-light-primary"></label>
     <div class="grid sm:grid-cols-2 gap-gutter-lg">
       <label class="flex flex-col gap-1.5"><span class="font-label text-label-md">New Password</span>
-        <input name="next" type="password" required minlength="6" placeholder="At least 6 characters" class="min-h-[48px] px-4 rounded-sm border border-light-outline-variant bg-light-surface focus:outline-none focus:border-light-primary"></label>
+        <input name="next" type="password" required minlength="8" placeholder="At least 8 characters" class="min-h-[48px] px-4 rounded-sm border border-light-outline-variant bg-light-surface focus:outline-none focus:border-light-primary"></label>
       <label class="flex flex-col gap-1.5"><span class="font-label text-label-md">Confirm New Password</span>
-        <input name="confirm" type="password" required minlength="6" class="min-h-[48px] px-4 rounded-sm border border-light-outline-variant bg-light-surface focus:outline-none focus:border-light-primary"></label>
+        <input name="confirm" type="password" required minlength="8" class="min-h-[48px] px-4 rounded-sm border border-light-outline-variant bg-light-surface focus:outline-none focus:border-light-primary"></label>
     </div>
     <button type="submit" class="min-h-[48px] w-fit px-8 rounded-sm border border-light-primary text-light-primary font-label text-label-lg hover:bg-light-secondary-container">Update Password</button>
   </form>

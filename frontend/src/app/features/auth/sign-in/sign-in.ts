@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
 
@@ -13,13 +13,13 @@ export class SignIn {
   private router = inject(Router);
   private toast = inject(ToastService);
   private busy = false;
-  mode = signal<'signin' | 'create'>('signin');
+  mode = signal<'signin' | 'create'>(inject(ActivatedRoute).snapshot.data['mode'] === 'create' ? 'create' : 'signin');
   showPw = signal(false);
   error = signal('');
   field = 'w-full min-h-[48px] bg-transparent font-body text-body-md focus:outline-none';
   row = 'flex items-center gap-gutter-sm px-4 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest focus-within:border-light-primary';
 
-  setMode(m: 'signin' | 'create') { this.mode.set(m); this.error.set(''); }
+  setMode(m: 'signin' | 'create') { this.error.set(''); this.router.navigateByUrl(m === 'create' ? '/register' : '/sign-in'); }
 
   async signin(e: Event, f: HTMLFormElement) {
     e.preventDefault();

@@ -18,8 +18,8 @@ import { ToastService } from '../../../core/services/toast';
       </div>
       @if (error()) { <div role="alert" class="rounded-sm border border-error/40 bg-error/10 text-error font-body text-body-sm p-gutter-md">{{ error() }}</div> }
       <form (submit)="reset($event, rf)" #rf class="flex flex-col gap-gutter-md">
-        <input name="password" type="password" required minlength="6" placeholder="New password (at least 6 characters)" aria-label="New password" class="min-h-[48px] w-full px-4 rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-md focus:outline-none focus:border-light-primary">
-        <input name="confirm" type="password" required minlength="6" placeholder="Confirm new password" aria-label="Confirm new password" class="min-h-[48px] w-full px-4 rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-md focus:outline-none focus:border-light-primary">
+        <input name="password" type="password" required minlength="8" placeholder="New password (at least 8 characters)" aria-label="New password" class="min-h-[48px] w-full px-4 rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-md focus:outline-none focus:border-light-primary">
+        <input name="confirm" type="password" required minlength="8" placeholder="Confirm new password" aria-label="Confirm new password" class="min-h-[48px] w-full px-4 rounded-sm border border-light-outline-variant bg-light-surface font-body text-body-md focus:outline-none focus:border-light-primary">
         <button type="submit" class="min-h-[48px] rounded-sm bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Update password</button>
       </form>
     } @else {
