@@ -75,6 +75,10 @@ Route::prefix('v1')->group(function () {
     // Coupons + payment proof (guest: order number + phone)
     Route::post('coupons/validate', [\App\Http\Controllers\Api\CouponController::class, 'check'])->middleware('throttle:20,1');
     Route::post('checkout/quote', \App\Http\Controllers\Api\CheckoutQuoteController::class)->middleware('throttle:60,1');
+    Route::get('notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index'])->middleware(['auth:sanctum', 'throttle:120,1']);
+    Route::post('notifications/read', [\App\Http\Controllers\Api\NotificationController::class, 'read'])->middleware(['auth:sanctum', 'throttle:60,1']);
+    Route::post('notifications/guest', [\App\Http\Controllers\Api\NotificationController::class, 'guest'])->middleware('throttle:30,1');
+    Route::post('notifications/guest/read', [\App\Http\Controllers\Api\NotificationController::class, 'guestRead'])->middleware('throttle:30,1');
     Route::post('orders/{no}/payment-proof', [\App\Http\Controllers\Api\PaymentProofController::class, 'store'])->middleware('throttle:10,1');
 
     // Staff: payment verification (token "admin" + permission payments.verify)

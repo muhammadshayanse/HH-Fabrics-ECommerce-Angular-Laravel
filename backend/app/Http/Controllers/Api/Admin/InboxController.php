@@ -141,6 +141,7 @@ class InboxController extends Controller
             if ($reply !== '' && $reply !== (string) ($m->reply ?? '')) $attrs['replied_at'] = now();
         }
         $m->forceFill($attrs)->save();
+        if ($kind === 'contact' && isset($attrs['replied_at'])) \App\Services\Notifier::contactReplied($m);
 
         Audit::log($r->user(), 'message.update', $kind . '_message', $m->id, ['status' => $oldStatus], ['status' => $status, 'replied' => $reply !== '']);
         return $this->msgShape($kind, $m->fresh());

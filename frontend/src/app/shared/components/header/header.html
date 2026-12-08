@@ -59,6 +59,54 @@
         }
       </a>
 
+      <!-- Notifications -->
+      <div class="relative">
+        <button type="button" (click)="toggleBell()" [attr.aria-expanded]="bellOpen()"
+          [attr.aria-label]="'Notifications' + (notif.unread() > 0 ? ', ' + notif.unread() + ' unread' : '')"
+          class="relative inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors">
+          <span class="material-symbols-outlined text-[22px]">notifications</span>
+          @if (notif.unread() > 0) {
+            <span aria-hidden="true" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-taupe-gold text-espresso-brown font-label text-label-sm font-semibold tabular-nums">{{ notif.unread() > 9 ? '9+' : notif.unread() }}</span>
+          }
+        </button>
+
+        @if (bellOpen()) {
+          <div class="fixed inset-0 z-40" (click)="bellOpen.set(false)" aria-hidden="true"></div>
+          <div role="dialog" aria-label="Notifications"
+            class="fixed md:absolute z-50 left-3 right-3 top-[68px] md:left-auto md:right-0 md:top-full md:mt-2 md:w-[380px] max-h-[75vh] overflow-y-auto bg-light-surface border border-light-outline-variant rounded shadow-lg">
+            <div class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+              <span class="font-headline text-title-md">Notifications</span>
+              @if (notif.unread() > 0) {
+                <button type="button" (click)="markAll()" class="min-h-[36px] font-label text-label-md text-light-secondary underline underline-offset-4">Mark all read</button>
+              }
+            </div>
+
+            @if (top().length === 0) {
+              <p class="px-gutter-lg py-gutter-xl text-center font-body text-body-sm text-light-on-surface-variant">
+                @if (notif.hasSource()) { No notifications yet. }
+                @else { Order updates and replies to your messages will appear here. }
+              </p>
+            } @else {
+              @for (n of top(); track n.id) {
+                <button type="button" (click)="open(n)"
+                  class="w-full text-left flex gap-gutter-md px-gutter-lg py-gutter-md hover:bg-light-surface-container-low border-b border-light-outline-variant">
+                  <span class="material-symbols-outlined text-[22px] text-light-secondary shrink-0 mt-0.5">{{ icon(n.type) }}</span>
+                  <span class="flex-1 min-w-0">
+                    <span class="block font-label text-label-lg" [class.font-semibold]="!n.read">{{ n.title }}</span>
+                    <span class="block font-body text-body-sm text-light-on-surface-variant line-clamp-2">{{ n.body }}</span>
+                    <span class="block font-label text-label-sm text-light-outline mt-1">{{ ago(n.createdAt) }}</span>
+                  </span>
+                  @if (!n.read) { <span class="w-2 h-2 rounded-full bg-taupe-gold mt-2 shrink-0" aria-label="Unread"></span> }
+                </button>
+              }
+            }
+
+            <a routerLink="/notifications" (click)="bellOpen.set(false)"
+              class="block text-center px-gutter-lg py-gutter-md font-label text-label-md text-light-secondary underline underline-offset-4">View all</a>
+          </div>
+        }
+      </div>
+
       <!-- Bag -->
       <a routerLink="/cart" [attr.aria-label]="'Shopping bag with ' + cart.count() + ' items'" title="Bag"
         class="relative inline-flex items-center justify-center w-11 h-11 ml-1 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors shadow-sm">

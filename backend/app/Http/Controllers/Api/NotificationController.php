@@ -3,46 +3,79 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\Phone;
 use Illuminate\Http\Request;
-use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class NotificationController extends Controller
 {
-    private function shape(DatabaseNotification $n): array
+    private const GUEST = [
+        'items' => 'required|array|min:1|max:20',
+        'items.*.ref' => 'required|string|max:40',
+        'items.*.phone' => 'required|string|max:20',
+    ];
+
+    private function shape(object $n): array
     {
-        $d = (array) $n->data;
         return [
-            'id' => $n->id,
-            'type' => $d['type'] ?? 'info',
-            'title' => $d['title'] ?? '',
-            'body' => $d['body'] ?? '',
-            'orderNo' => $d['orderNo'] ?? null,
-            'readAt' => $n->read_at?->toIso8601String(),
-            'createdAt' => $n->created_at?->toIso8601String(),
+            'id' => (int) $n->id, 'type' => $n->type, 'title' => $n->title, 'body' => $n->body,
+            'link' => $n->link, 'ref' => $n->ref,
+            'meta' => $n->meta ? json_decode($n->meta, true) : null,
+            'read' => $n->read_at !== null,
+            'createdAt' => Carbon::parse($n->created_at)->toIso8601String(),
         ];
     }
 
-    /** Aakhri 30, sirf is user ki. */
+    private function reply($q): array
+    {
+        $unread = (clone $q)->whereNull('read_at')->count();
+        $rows = $q->orderByDesc('id')->limit(50)->get()->map(fn ($n) => $this->shape($n))->values();
+        return ['notifications' => $rows, 'unread' => $unread];
+    }
+
+    /** Guest: har (reference, phone) jodi match honi chahiye, warna kuch nahi milta. */
+    private function guestQuery(array $items)
+    {
+        $q = DB::table('customer_notifications');
+        $q->where(function ($w) use ($items) {
+            foreach ($items as $i) {
+                $ref = strtoupper(trim((string) $i['ref']));
+                $phone = Phone::normalize((string) $i['phone']);
+                $w->orWhere(fn ($x) => $x->where('ref', $ref)->where('phone', $phone));
+            }
+        });
+        return $q;
+    }
+
+    // ---- logged-in customer ----
     public function index(Request $r)
     {
-        return $r->user()->notifications()->latest()->limit(30)->get()->map(fn ($n) => $this->shape($n))->values();
+        return $this->reply(DB::table('customer_notifications')->where('user_id', $r->user()->id));
     }
 
-    public function unreadCount(Request $r)
+    public function read(Request $r)
     {
-        return ['count' => $r->user()->unreadNotifications()->count()];
+        $d = $r->validate(['ids' => 'sometimes|array|max:100', 'ids.*' => 'integer']);
+        $q = DB::table('customer_notifications')->where('user_id', $r->user()->id)->whereNull('read_at');
+        if (! empty($d['ids'])) $q->whereIn('id', $d['ids']);
+        $q->update(['read_at' => now()]);
+        return ['ok' => true];
     }
 
-    public function read(Request $r, string $id)
+    // ---- guest ----
+    public function guest(Request $r)
     {
-        $n = $r->user()->notifications()->where('id', $id)->firstOrFail();
-        $n->markAsRead();
-        return $this->shape($n->fresh());
+        $d = $r->validate(self::GUEST);
+        return $this->reply($this->guestQuery($d['items']));
     }
 
-    public function readAll(Request $r)
+    public function guestRead(Request $r)
     {
-        $r->user()->unreadNotifications()->update(['read_at' => now()]);
-        return ['count' => 0];
+        $d = $r->validate(self::GUEST + ['ids' => 'sometimes|array|max:100', 'ids.*' => 'integer']);
+        $q = $this->guestQuery($d['items'])->whereNull('read_at');
+        if (! empty($d['ids'])) $q->whereIn('id', $d['ids']);
+        $q->update(['read_at' => now()]);
+        return ['ok' => true];
     }
 }

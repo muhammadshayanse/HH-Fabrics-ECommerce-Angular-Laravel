@@ -4,6 +4,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, firstValueFrom, tap } from 'rxjs';
 import { API } from './catalog';
 import { AuthService } from './auth';
+import { NotificationService } from './notifications';
 import { Order, OrderInput } from '../models/order';
 
 const KEY = 'hh_orders';
@@ -13,6 +14,7 @@ const digits = (s: string) => (s ?? '').replace(/\D/g, '').slice(-10);
 export class OrderService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private notif = inject(NotificationService);
   private browser = isPlatformBrowser(inject(PLATFORM_ID));
   orders = signal<Order[]>(this.read());
 
@@ -39,7 +41,7 @@ export class OrderService {
   });
 
   place(input: OrderInput): Observable<Order> {
-    return this.http.post<Order>(`${API.base}/orders`, input).pipe(tap(o => this.save([o, ...this.orders()])));
+    return this.http.post<Order>(`${API.base}/orders`, input).pipe(tap(o => { this.save([o, ...this.orders()]); this.notif.track(o.orderNo, input.phone); }));
   }
 
   /** Return / exchange request. Error message ya null (kamyabi). Server 7-din ka rule khud check karta hai. */

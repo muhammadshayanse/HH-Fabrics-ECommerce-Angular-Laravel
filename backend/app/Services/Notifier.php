@@ -98,6 +98,7 @@ class Notifier
 
     private static function toCustomer(Order $o, HhMail $mail, string $waText): void
     {
+        self::bell($o, $waText);
         self::send(self::customerEmail($o), $mail);
         WhatsApp::send($o->customer_phone, $waText);
     }
@@ -307,6 +308,54 @@ class Notifier
             }
             $mail = self::mail($subject, 'Update on your request', $lines, [], 'View your order', self::orderUrl($o));
             self::toCustomer($o, $mail, "HH Fabrics: update on your {$type} request for order {$no}.");
+        });
+    }
+
+    // ---------- in-app bell ----------
+    /** Website ke bell icon ke liye notification (email/WhatsApp ke saath-saath). Fail ho to kaam nahi rukta. */
+    private static function bell(Order $o, string $text): void
+    {
+        try {
+            $body = trim((string) preg_replace('/^HH Fabrics:\s*/i', '', $text));
+            $lower = strtolower($text);
+            $type = str_contains($lower, 'payment') ? 'payment'
+                : ((str_contains($lower, 'return') || str_contains($lower, 'exchange')) ? 'return' : 'order');
+            $title = match ($type) { 'payment' => 'Payment update', 'return' => 'Return update', default => 'Order update' };
+            DB::table('customer_notifications')->insert([
+                'user_id' => $o->user_id, 'phone' => $o->customer_phone, 'type' => $type,
+                'title' => $title . ' - ' . $o->order_number, 'body' => $body,
+                'link' => $o->user_id ? '/account/orders/' . $o->order_number : '/track-order',
+                'ref' => $o->order_number, 'created_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Bell notification skipped: ' . $e->getMessage());
+        }
+    }
+
+    /** Admin ne contact message ka jawab diya: bell + email + WhatsApp. */
+    public static function contactReplied(ContactMessage $m): void
+    {
+        $id = $m->id;
+        self::defer(function () use ($id) {
+            $x = ContactMessage::find($id);
+            if (! $x || ! $x->getAttribute('reply')) return;
+            $ref = $x->reference ?: ('MSG-' . $x->id);
+            $reply = (string) $x->getAttribute('reply');
+
+            DB::table('customer_notifications')->insert([
+                'user_id' => $x->user_id, 'phone' => $x->phone, 'type' => 'message',
+                'title' => 'We replied to your message', 'body' => $reply,
+                'link' => '/notifications', 'ref' => $ref,
+                'meta' => json_encode(['yourMessage' => Str::limit((string) $x->message, 300)]),
+                'created_at' => now(),
+            ]);
+
+            self::send($x->email, self::mail(
+                'We replied to your message', 'We replied to your message',
+                ["Hi {$x->name}, thank you for contacting us.", 'Our reply:', $reply],
+                ['Your reference' => $ref], 'View on website', self::link('/notifications')
+            ));
+            if ($x->phone) WhatsApp::send($x->phone, "HH Fabrics: we replied to your message ({$ref}).\n" . Str::limit($reply, 500));
         });
     }
 

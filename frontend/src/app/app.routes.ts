@@ -52,6 +52,7 @@ export const routes: Routes = [
       { path: 'track-order', title: 'Track your order', loadComponent: () => import('./features/tracking/track-order/track-order').then(m => m.TrackOrder) },
       { path: 'about', title: 'About us', loadComponent: () => import('./features/content/about/about').then(m => m.About) },
       { path: 'contact', title: 'Contact us', loadComponent: () => import('./features/content/contact/contact').then(m => m.Contact) },
+      { path: 'notifications', title: 'Notifications', loadComponent: () => import('./features/notifications/notifications').then(m => m.Notifications) },
       { path: 'faq', title: 'FAQ', loadComponent: () => import('./features/content/faq/faq').then(m => m.Faq) },
       { path: 'policy/:slug', title: 'Policies', loadComponent: () => import('./features/content/policy/policy').then(m => m.Policy) },
       { path: 'suit-length-guide', title: 'Suit length guide', loadComponent: () => import('./features/content/suit-length-guide/suit-length-guide').then(m => m.SuitLengthGuide) },

@@ -26,8 +26,13 @@ class FormController extends Controller
             'message' => 'required|string|max:3000',
         ]);
         if (! empty($d['phone'])) $d['phone'] = Phone::normalize($d['phone']);
-        ContactMessage::create($d + ['ip_address' => $r->ip()]);
-        return $this->ok('Thank you. We will get back to you soon.');
+        $ref = null;
+        for ($i = 0; $i < 5; $i++) {
+            $try = 'MSG-' . strtoupper(\Illuminate\Support\Str::random(6));
+            if (! ContactMessage::where('reference', $try)->exists()) { $ref = $try; break; }
+        }
+        ContactMessage::create($d + ['ip_address' => $r->ip(), 'reference' => $ref, 'user_id' => $r->user('sanctum')?->id]);
+        return response()->json(['message' => 'Thank you. We will get back to you soon.', 'reference' => $ref], 201);
     }
 
     public function wholesale(Request $r)

@@ -1,1 +1,0 @@
-* * * * * www-data cd /var/www/hhfabrics/backend && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
