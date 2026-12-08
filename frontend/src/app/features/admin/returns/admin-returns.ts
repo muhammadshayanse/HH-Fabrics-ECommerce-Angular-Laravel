@@ -54,12 +54,16 @@ import { fdate } from '../shared/admin-format';
       } @else {
         <p class="mt-gutter-md font-body text-body-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Admin note:</span> {{ r.adminNote }}</p>
         @if (r.status === 'approved') {
+          <label class="flex items-center gap-gutter-sm mt-gutter-md font-body text-body-sm">
+            <input type="checkbox" [checked]="!!restocks()[r.id]" (change)="setRestock(r.id, $any($event.target).checked)"> The fabric came back uncut: add it back to stock</label>
           <div class="flex gap-gutter-sm mt-gutter-md">
             <button type="button" (click)="complete(r, 'refunded')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark refunded</button>
             <button type="button" (click)="complete(r, 'exchanged')" class="px-gutter-md h-10 rounded-sm border border-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors">Mark exchanged</button>
           </div>
         }
-        @if (r.status === 'completed') { <p class="mt-gutter-sm font-label text-label-md text-success uppercase">{{ r.outcome }}</p> }
+        @if (r.status === 'completed') {
+          <p class="mt-gutter-sm font-label text-label-md text-success uppercase">{{ r.outcome }}@if (r.restocked) { <span class="normal-case text-light-on-surface-variant"> &middot; added back to stock</span> }</p>
+        }
       }
     </section>
   } @empty {
@@ -76,6 +80,7 @@ export class AdminReturns {
   ];
   tab = signal('pending');
   notes = signal<Record<number, string>>({}); checks = signal<Record<number, boolean>>({});
+  restocks = signal<Record<number, boolean>>({});
   notice = signal(''); isError = signal(false);
 
   constructor() {
@@ -85,11 +90,12 @@ export class AdminReturns {
   }
   list = computed(() => this.svc.returns().filter(r => r.status === this.tab()));
   async complete(r: AdminReturn, outcome: 'refunded' | 'exchanged') {
-    const err = await this.svc.completeReturn(r.id, outcome);
+    const err = await this.svc.completeReturn(r.id, outcome, !!this.restocks()[r.id]);
     this.isError.set(!!err); this.notice.set(err ?? 'Request marked ' + outcome + '.');
   }
   setNote(id: number, v: string) { this.notes.update(m => ({ ...m, [id]: v })); }
   setCheck(id: number, v: boolean) { this.checks.update(m => ({ ...m, [id]: v })); }
+  setRestock(id: number, v: boolean) { this.restocks.update(m => ({ ...m, [id]: v })); }
 
   async decide(r: AdminReturn, status: 'approved' | 'rejected') {
     if (status === 'approved' && !this.checks()[r.id]) { this.isError.set(true); this.notice.set('Confirm the fabric is uncut and unopened before approving.'); return; }

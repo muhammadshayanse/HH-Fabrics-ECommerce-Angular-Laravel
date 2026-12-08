@@ -10,7 +10,7 @@ export interface AdminReturn {
   id: number; orderId: string; customer: string; phone: string; type: 'return' | 'exchange';
   reason: string; customerNote: string; deliveredAt: string | null; requestedAt: string;
   daysAfter: number | null; inWindow: boolean | null;
-  status: ReturnStatus; adminNote: string; outcome?: ReturnOutcome | null; decidedAt?: string | null;
+  status: ReturnStatus; adminNote: string; outcome?: ReturnOutcome | null; decidedAt?: string | null; restocked?: boolean;
 }
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 export interface AdminReview {
@@ -65,9 +65,9 @@ export class AdminAfterSales {
       return null;
     } catch (e) { await this.loadReturns(); return apiError(e); }
   }
-  async completeReturn(id: number, outcome: ReturnOutcome): Promise<string | null> {
+  async completeReturn(id: number, outcome: ReturnOutcome, restock = false): Promise<string | null> {
     try {
-      const r = await firstValueFrom(this.http.post<AdminReturn>(`${API.base}/admin/returns/${id}/complete`, { outcome }));
+      const r = await firstValueFrom(this.http.post<AdminReturn>(`${API.base}/admin/returns/${id}/complete`, { outcome, restock }));
       this.returns.update(l => l.map(x => (x.id === id ? r : x)));
       return null;
     } catch (e) { await this.loadReturns(); return apiError(e); }
