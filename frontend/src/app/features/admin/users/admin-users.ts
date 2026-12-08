@@ -58,10 +58,11 @@ import { fdatetime } from '../shared/admin-format';
     <div class="lg:col-span-2 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
       <div class="overflow-x-auto admin-scroll"><table class="w-full min-w-[720px] text-left">
         <thead><tr class="bg-light-surface-container-low font-label text-label-sm uppercase text-light-on-surface-variant">
-          <th class="px-gutter-lg py-gutter-sm">Name</th><th class="px-gutter-lg py-gutter-sm">Role</th><th class="px-gutter-lg py-gutter-sm">Last sign-in</th><th class="px-gutter-lg py-gutter-sm">Status</th><th></th></tr></thead>
+          <th class="px-gutter-lg py-gutter-sm">ID</th><th class="px-gutter-lg py-gutter-sm">Name</th><th class="px-gutter-lg py-gutter-sm">Role</th><th class="px-gutter-lg py-gutter-sm">Last sign-in</th><th class="px-gutter-lg py-gutter-sm">Status</th><th></th></tr></thead>
         <tbody>
           @for (s of api.staff(); track s.id) {
             <tr class="border-t border-light-outline-variant">
+              <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">#{{ s.id }}</td>
               <td class="px-gutter-lg py-gutter-md font-label text-label-md">{{ s.name }}@if (isMe(s)) { <span class="ml-1 font-body text-body-sm text-light-on-surface-variant">(you)</span> }<span class="block font-body text-body-sm text-light-on-surface-variant">{{ s.email }}</span></td>
               <td class="px-gutter-lg py-gutter-md">
                 <select (change)="changeRole(s, $event)" [disabled]="isMe(s)" [attr.aria-label]="'Role for ' + s.name" class="h-10 px-gutter-sm bg-white border border-light-outline-variant rounded-sm font-body text-body-sm disabled:opacity-60">
@@ -74,7 +75,7 @@ import { fdatetime } from '../shared/admin-format';
                 <button type="button" (click)="toggle(s)" [disabled]="isMe(s)" class="abtn disabled:opacity-40" [class.abtn-danger]="s.active">{{ s.active ? 'Switch off' : 'Switch on' }}</button></td>
             </tr>
           } @empty {
-            <tr><td colspan="5" class="px-gutter-lg py-gutter-xl text-center font-body text-body-sm text-light-on-surface-variant">No staff accounts yet.</td></tr>
+            <tr><td colspan="6" class="px-gutter-lg py-gutter-xl text-center font-body text-body-sm text-light-on-surface-variant">No staff accounts yet.</td></tr>
           }
         </tbody></table></div>
     </div>
@@ -88,7 +89,7 @@ import { fdatetime } from '../shared/admin-format';
       @for (r of api.roles(); track r.name) {
         <button type="button" (click)="pick(r.name)" [attr.aria-pressed]="role()?.name === r.name"
           class="text-left p-gutter-sm rounded-sm border font-body text-body-sm transition-colors"
-          [class]="role()?.name === r.name ? 'border-light-primary bg-light-primary-container' : 'border-light-outline-variant hover:border-light-primary'">
+          [class]="role()?.name === r.name ? 'border-light-primary bg-light-surface-container-low ring-1 ring-light-primary' : 'border-light-outline-variant hover:border-light-primary'">
           <span class="font-label text-label-md block">{{ r.label }} <span class="font-body text-light-on-surface-variant">({{ r.users }})</span></span>
           <span class="text-light-on-surface-variant">{{ r.description || 'No description' }}</span></button>
       }
@@ -164,6 +165,43 @@ import { fdatetime } from '../shared/admin-format';
   }
 }
 
+@if (tab() === 'customers') {
+  <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-lg">
+    <input type="search" [value]="aq()" (input)="onAccSearch($any($event.target).value)" placeholder="Search name, phone or email" aria-label="Search customers" class="h-11 px-gutter-md bg-white border border-light-outline-variant rounded-sm font-body text-body-md w-full sm:w-80">
+    <span class="font-body text-body-sm text-light-on-surface-variant">{{ api.accCounts().total }} registered &middot; {{ api.accCounts().blocked }} blocked. Block or unblock from the Customers page.</span>
+  </div>
+  <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
+    <div class="overflow-x-auto admin-scroll"><table class="w-full min-w-[760px] text-left">
+      <thead><tr class="bg-light-surface-container-low font-label text-label-sm uppercase text-light-on-surface-variant">
+        <th class="px-gutter-lg py-gutter-sm">ID</th><th class="px-gutter-lg py-gutter-sm">Customer</th><th class="px-gutter-lg py-gutter-sm">Orders</th>
+        <th class="px-gutter-lg py-gutter-sm">Joined</th><th class="px-gutter-lg py-gutter-sm">Last sign-in</th><th class="px-gutter-lg py-gutter-sm">Status</th></tr></thead>
+      <tbody>
+        @for (c of api.accounts(); track c.id) {
+          <tr class="border-t border-light-outline-variant">
+            <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">#{{ c.id }}</td>
+            <td class="px-gutter-lg py-gutter-md font-label text-label-md">{{ c.name }}<span class="block font-body text-body-sm text-light-on-surface-variant">{{ c.email || 'No email' }} &middot; {{ c.phone }}</span></td>
+            <td class="px-gutter-lg py-gutter-md font-body text-body-sm">{{ c.orders }}<span class="block text-light-on-surface-variant">Rs. {{ c.spent.toLocaleString('en-US') }}</span></td>
+            <td class="px-gutter-lg py-gutter-md font-body text-body-sm whitespace-nowrap">{{ c.joinedAt ? fdatetime(c.joinedAt) : '-' }}</td>
+            <td class="px-gutter-lg py-gutter-md font-body text-body-sm whitespace-nowrap">{{ c.lastLoginAt ? fdatetime(c.lastLoginAt) : 'Never' }}</td>
+            <td class="px-gutter-lg py-gutter-md"><span class="px-2 py-0.5 rounded-sm font-label text-label-sm uppercase"
+              [class]="c.blocked ? 'bg-error/15 text-error' : 'bg-success/20 text-success'">{{ c.blocked ? 'Blocked' : 'Active' }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="px-gutter-lg py-gutter-xl text-center font-body text-body-sm text-light-on-surface-variant">No customers found.</td></tr>
+        }
+      </tbody></table></div>
+  </div>
+  @if (api.accLastPage() > 1) {
+    <div class="flex items-center justify-between mt-gutter-md font-body text-body-sm">
+      <span>Page {{ api.accPage() }} of {{ api.accLastPage() }}</span>
+      <div class="flex gap-gutter-sm">
+        <button type="button" class="abtn disabled:opacity-40" [disabled]="api.accPage() <= 1" (click)="loadAccounts(api.accPage() - 1)">Previous</button>
+        <button type="button" class="abtn disabled:opacity-40" [disabled]="api.accPage() >= api.accLastPage()" (click)="loadAccounts(api.accPage() + 1)">Next</button>
+      </div>
+    </div>
+  }
+}
+
 <app-confirm-dialog [(open)]="dlg" [title]="dlgTitle()" [message]="dlgMsg()" confirmLabel="Delete" [danger]="true" (confirmed)="runPending()" />`,
 })
 export class AdminUsers {
@@ -177,6 +215,7 @@ export class AdminUsers {
 
   tabs = computed(() => [
     ...(this.auth.can('users.manage') ? [{ key: 'staff', label: 'Staff' }, { key: 'roles', label: 'Roles & permissions' }] : []),
+    ...(this.auth.can('customers.view') ? [{ key: 'customers', label: 'Customers' }] : []),
     ...(this.auth.can('audit.view') ? [{ key: 'activity', label: 'Activity logs' }] : []),
   ]);
   private qp = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
@@ -194,7 +233,7 @@ export class AdminUsers {
   private say(err: string | null, ok: string) { this.isError.set(!!err); this.notice.set(err ?? ok); }
   errMsg = computed(() => {
     const t = this.tab();
-    return t === 'staff' ? (this.api.staffError() || this.api.rolesError()) : t === 'roles' ? this.api.rolesError() : t === 'activity' ? this.api.logsError() : '';
+    return t === 'staff' ? (this.api.staffError() || this.api.rolesError()) : t === 'roles' ? this.api.rolesError() : t === 'customers' ? this.api.accountsError() : t === 'activity' ? this.api.logsError() : '';
   });
 
   constructor() {
@@ -203,6 +242,7 @@ export class AdminUsers {
       untracked(() => {
         if (t === 'staff') { this.api.loadStaff(); this.api.loadRoles(); }
         else if (t === 'roles') this.api.loadRoles();
+        else if (t === 'customers') this.loadAccounts(1);
         else if (t === 'activity') this.loadLogs(1);
       });
     });
@@ -267,6 +307,15 @@ export class AdminUsers {
   }
 
   // activity
+  aq = signal('');
+  private atimer: ReturnType<typeof setTimeout> | null = null;
+  loadAccounts(page: number) { return this.api.loadAccounts({ search: this.aq(), page }); }
+  onAccSearch(v: string) {
+    this.aq.set(v);
+    if (this.atimer) clearTimeout(this.atimer);
+    this.atimer = setTimeout(() => this.loadAccounts(1), 350);
+  }
+
   mod = signal('all'); q = signal('');
   private timer: ReturnType<typeof setTimeout> | null = null;
   loadLogs(page: number) { return this.api.loadLogs({ module: this.mod(), search: this.q(), page }); }

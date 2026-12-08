@@ -7,6 +7,7 @@ import { apiError } from './admin-orders';
 export interface StaffRow { id: number; name: string; email: string; role: string | null; active: boolean; lastLoginAt: string | null; createdAt: string | null; }
 export interface RoleRow { name: string; label: string; description: string; locked: boolean; system: boolean; users: number; permissions: string[]; }
 export interface LogRow { id: number; at: string; staff: string; role: string; module: string; action: string; code: string; }
+export interface AccountRow { id: number; name: string; phone: string; email: string | null; city: string; orders: number; spent: number; joinedAt: string | null; lastLoginAt: string | null; blocked: boolean; }
 export interface PermGroup { group: string; items: { key: string; label: string }[]; }
 
 const GROUPS: PermGroup[] = [
@@ -49,6 +50,8 @@ export class AdminUsersApi {
   modules = signal<string[]>([]);
   logPage = signal(1); logLastPage = signal(1); logTotal = signal(0);
   staffError = signal(''); rolesError = signal(''); logsError = signal('');
+  accounts = signal<AccountRow[]>([]); accCounts = signal({ total: 0, blocked: 0 });
+  accPage = signal(1); accLastPage = signal(1); accountsError = signal('');
 
   async loadStaff() {
     this.staffError.set('');
@@ -72,6 +75,17 @@ export class AdminUsersApi {
       this.logs.set(r.logs); this.modules.set(r.modules);
       this.logPage.set(r.page); this.logLastPage.set(r.lastPage); this.logTotal.set(r.total);
     } catch (e) { this.logsError.set(apiError(e)); this.logs.set([]); }
+  }
+
+  async loadAccounts(p: { search: string; page: number }) {
+    this.accountsError.set('');
+    let params = new HttpParams().set('page', String(p.page));
+    if (p.search.trim()) params = params.set('search', p.search.trim());
+    try {
+      const r = await firstValueFrom(this.http.get<{ customers: AccountRow[]; counts: { total: number; blocked: number }; page: number; lastPage: number }>(`${API.base}/admin/customers`, { params }));
+      this.accounts.set(r.customers); this.accCounts.set(r.counts);
+      this.accPage.set(r.page); this.accLastPage.set(r.lastPage);
+    } catch (e) { this.accountsError.set(apiError(e)); this.accounts.set([]); }
   }
 
   /** Neeche ke sab: error message ya null (kamyabi). */

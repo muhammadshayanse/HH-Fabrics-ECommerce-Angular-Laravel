@@ -251,3 +251,18 @@ input.admin-search-input:focus-visible {
   from { transform: translateX(0); }
   to   { transform: translateX(-25%); }
 }
+
+/* ---- admin sidebar: smooth, thin scrollbar that shows on hover ---- */
+.admin-sidebar-scroll {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-sidebar-scroll:hover { scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
+.admin-sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.admin-sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.admin-sidebar-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
+.admin-sidebar-scroll:hover::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.32); }
+.admin-sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
